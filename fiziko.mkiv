@@ -64,7 +64,7 @@ input fiziko.mp
 A few global variables control different aspects of the behavior of the provided macros. Not all possible values are meaningful and some will definitely result in ugly pictures or errors.
 
 \subsection{minStrokeWidth}
-This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one fifth of a point. There are several things that depend on this value, so it’s convenient to change it using a macro:
+This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one quarter of a point. There are several things that depend on this value, so it’s convenient to change it using a macro:
 
 \startMP[numbering=no]
 defineMinStrokeWidth(1/2pt);

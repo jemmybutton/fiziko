@@ -45,7 +45,7 @@ input fiziko.mp
 A few global variables control different aspects of the behavior of the provided macros. Not all possible values are meaningful and some will definitely result in ugly pictures or errors.
 
 \subsection{minStrokeWidth}
-This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one fifth of a point. There are several things that depend on this value, so it's convenient to change it using a macro:
+This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one quarter of a point. There are several things that depend on this value, so it's convenient to change it using a macro:
 
 \begin{lstlisting}
 defineMinStrokeWidth(1/2pt);
@@ -512,13 +512,22 @@ Some macros can be used to shade 3D polygons. Currently only flat surfaces re su
 \subsubsection{flatSurface\emph{\#@}(\emph{surface outline path, normal vector, hatch angle})}
 This macro returns a \texttt{picture} of a flat surface with the specified \texttt{surface outline path} with the given \texttt{normal vector}, illuminated from the direction determined by \texttt{lightDirection} and with hatches aligned at the andle \texttt{hatch angle}. If \texttt{\#@} is \texttt{".hatches"} then the surface is shaded with hatches, if it's \texttt{".stipples"}, then the surface is shaded with stipples.
 
+\begin{lstlisting}
+    path p[];
+    p1 := unitsquare xscaled 1cm yscaled 2cm;
+    p2 := p1 shifted (1cm, 0);
+    draw flatSurface.hatches(p1, (-1,0,1), 45);
+    draw flatSurface.hatches(p2, (1,0,1), 45);
+    draw p1; draw p2;
+\end{lstlisting}
+
 \begin{mplibcode}
     path p[];
     p1 := unitsquare xscaled 1cm yscaled 2cm;
     p2 := p1 shifted (1cm, 0);
     draw flatSurface.hatches(p1, (-1,0,1), 45);
     draw flatSurface.hatches(p2, (1,0,1), 45);
-draw p1; draw p2;
+    draw p1; draw p2;
 \end{mplibcode}
 
 \section{Other macros}

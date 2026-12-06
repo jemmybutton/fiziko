@@ -1,6 +1,6 @@
 %    fiziko 0.2.1
 %    MetaPost library for physics textbook illustrations
-%    Copyright 2023 Sergey Slyusarev
+%    Copyright 2026 Sergey Slyusarev
 %
 %    This program is free software: you can redistribute it and/or modify
 %    it under the terms of the GNU General Public License as published by
@@ -110,9 +110,9 @@ begingroup
     boolean rv;
     pair pp[];
     ang := 0;
-    for i := 0 step 1/4 until (length(p)):
+    for i := 0 step 1/2 until (length(p)):
         pp1 := (point i of p) - a;
-        pp2 := (point i + 1/4 of p) - a;
+        pp2 := (point i + 1/2 of p) - a;
         if (pp1 <> (0, 0)) and (pp2 <> (0, 0)):
             v := angle(pp1) - angle(pp2);
             if v > 180: v := v - 360; fi; if v < -180: v := v + 360; fi;
@@ -241,7 +241,7 @@ def defineMinStrokeWidth (expr msw) =
     stipplepen := pencircle scaled stippleSize;
 enddef;
 
-defineMinStrokeWidth(1/5pt);
+defineMinStrokeWidth(1/4pt);
 
 % here we set global light direction
 
