@@ -25,7 +25,7 @@ jobs:
       - name: Build the pdf
         run: lualatex -interaction=nonstopmode fiziko.tex
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: pdf
           path: fiziko.pdf
