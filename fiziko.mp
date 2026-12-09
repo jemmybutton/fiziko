@@ -358,10 +358,10 @@ enddef;
 %
 
 vardef offsetPathGenerate (expr p, q, i) =
-    save returnPath, c, d, a, pl, ps;
+    save returnPath, curvatureCompensation, c, d, a, pl, ps;
     path returnPath, pl[];
     pair c[], d[];
-    numeric a[];
+    numeric a[], curvatureCompensation;
     c1 := precontrol i of p;
     c2 := point i of p;
     c3 := postcontrol i of p;
@@ -387,7 +387,7 @@ vardef offsetPathGenerate (expr p, q, i) =
         fi;
         returnPath := c4;
     else:
-        returnPath := c2 shifted (unitvector( (point i-1 of p) - (point i+1 of p) rotated -90) scaled ypart (point i of q));
+        returnPath := c2 shifted (unitvector( (point i-1/10 of p) - (point i+1/10 of p) rotated -90) scaled ypart (point i of q));
     fi;
     if i < length(p):
         path ps;
@@ -402,13 +402,14 @@ vardef offsetPathGenerate (expr p, q, i) =
             and (abs(c1-c4)>0)
             and (abs(direction i of q) > 0):
             c6 := c4 shifted (unitvector(c4 - c3) rotated 90 scaled ypart(point i + 1 of q));
+			curvatureCompensation := abs(c6-c5)/abs(c4-c1); % it's very rough, but it's better than nothing
             %if abs(direction i of q) > 0:
-				a1 := angle(direction i of q);
+				a1 := angle((direction i of q) xscaled curvatureCompensation);
             %else:
 			%	a1 := angle((point (i + 1/10) of q) - (point (i - 1/10) of q));
             %fi;
             %if abs(direction i + 1 of q) > 0:
-				a2 := angle(direction i + 1 of q);
+				a2 := angle((direction i + 1 of q) xscaled curvatureCompensation);
             %else:
 			%	a2 := angle((point (i + 1 + 1/10) of q) - (point (i + 1 - 1/10) of q));
             %fi; 
