@@ -128,6 +128,66 @@ begingroup
 endgroup
 enddef;
 
+vardef countIntersections (expr p, q, n) =
+begingroup
+	save t, uv, collin, rv;
+	pair t, uv[], rv[];
+	numeric collin;
+	t := p intersectiontimes q;
+	if (xpart(t) > 0) and (n < 10):
+		uv1 := direction xpart(t) of p;
+		uv2 := direction ypart(t) of q;
+		if (length(uv1) > 0) and (length(uv2) > 0):
+			uv1 := unitvector(uv1);
+			uv2 := unitvector(uv2);
+			collin := 0;
+			if (abs(xpart uv2 * ypart uv1 - ypart uv2 * xpart uv1) < 1/10):
+				collin := 1;
+			fi;
+		else:
+			collin := 1;
+		fi;
+		rv1 := countIntersections (subpath (0, xpart(t) - 10epsilon) of p, q, n + 1);
+		rv2 := countIntersections (subpath (xpart(t) + 10epsilon, length(p)) of p, q, n + 1);
+		rv3 := rv1 + rv2 + (1, collin);
+	else:
+		rv3 := (0, 0);
+	fi;
+	rv3
+endgroup
+enddef;
+
+primarydef a isInsideAlt p =
+begingroup
+	save distantPoint, t, q, n, d, ang, uv, rv, noTangents, countInt;
+	path q[];
+	pair t[], distantPoint, uv[], countInt;
+	numeric n, d, ang;
+	boolean rv, noTangents;
+	ang := 0;
+	d := abs(ulcorner(p) - lrcorner(p));
+	forever:
+		n := 0;
+		q1 := a -- (a shifted (dir(ang)*d));
+		noTangents := true;
+		countInt := countIntersections (q1, p, 0);
+		if (ypart(countInt) > 0):
+			noTangents := false;
+		else:
+			n := xpart(countInt);
+		fi;
+		ang := ang + 14;
+		exitif noTangents;
+	endfor;
+	if odd n:
+		rv := true;
+	else:
+		rv := false;
+	fi;
+	rv
+endgroup
+enddef;
+
 % rotation in radians
 
 primarydef somethingToRotate radRotated radAngle =
@@ -1064,7 +1124,7 @@ vardef normalVectorToLightness (expr normalVector, d, q) =
             shiftedShadowPath := shadowPath[i] shifted
                 ((redpart(lightDirectionVectorXYZ), greenpart(lightDirectionVectorXYZ))
                     scaled ((d-shadowDepth[i])*bluepart(lightDirectionVectorXYZ)));
-            if q isInside shiftedShadowPath:
+            if q isInsideAlt shiftedShadowPath:
                 returnValue := 1;
             fi;
         endfor;
@@ -2154,7 +2214,7 @@ vardef woodBlock (expr w, l) =
 				else:
 					maskCoordinates := (j, i);
 				fi;
-				if not (maskCoordinates*woodBlockRes isInside woodBlockMaskPath):	
+				if not (maskCoordinates*woodBlockRes isInsideAlt woodBlockMaskPath):	
 					isoLinesMask[i][j] := false;
 				fi;
 			fi;
