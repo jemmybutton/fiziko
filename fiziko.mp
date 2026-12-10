@@ -421,8 +421,8 @@ vardef offsetPathGenerate (expr p, q, i) =
             %fi;
             l3 := abs(c5-c6);
             l4 := abs(c1-c4);
-            if l4 > l3/50:
-				l4 := 50;
+            if l4 < l3/50:
+				l4 := l3/50;
             fi;
             c7 := (c2 - c1) scaled (l3/l4) rotated a1 shifted c5;
             c8 := (c3 - c4) scaled (l3/l4) rotated a2 shifted c6;
