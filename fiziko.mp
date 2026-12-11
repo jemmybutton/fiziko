@@ -293,9 +293,10 @@ def defineMinStrokeWidth (expr msw) =
     minStippleStrokeWidth := 1/20stippleSize;
 
     % here are some pens
-    pen thinpen, thickpen, fatpen, stipplepen;
+    pen thinpen, thickpen, normalpen, fatpen, stipplepen;
 
     thinpen := pencircle scaled minStrokeWidth;
+    normalpen := pencircle scaled 2minStrokeWidth;
     thickpen := pencircle scaled 3minStrokeWidth;
     fatpen := pencircle scaled 6minStrokeWidth;
     stipplepen := pencircle scaled stippleSize;
