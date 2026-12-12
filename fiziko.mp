@@ -162,7 +162,7 @@ begingroup
 	numeric n, d, ang;
 	boolean rv, noTangents;
 	ang := 0;
-	d := abs(ulcorner(p) - lrcorner(p));
+	d := abs(ulcorner(p--a) - lrcorner(p--a));
 	forever:
 		n := 0;
 		q1 := a -- (a shifted (dir(ang)*d));
