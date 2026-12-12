@@ -373,10 +373,13 @@ enddef;
 %
 
 vardef offsetPathTemplate (expr p, i) (text offsetFunction) =
-    save returnPath, offsetPathTime, offsetPathLength, instantDirection, nextDirection;
-    numeric offsetPathTime, offsetPathLength, currentAngle;
-    pair instantDirection, nextDirection;
-    path returnPath;
+    save returnPath;
+ 	path returnPath;
+    if i = 0: % A bit hacky, but those are reassigned anyway, so we can save some variable instance identifiers
+		save offsetPathTime, offsetPathLength, instantDirection, nextDirection;
+		pair instantDirection, nextDirection;
+		numeric offsetPathTime, offsetPathLength, currentAngle;
+    fi;
     if (i <= length(p)):
         offsetPathTime := i;
     else:
