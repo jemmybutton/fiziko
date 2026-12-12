@@ -376,9 +376,10 @@ vardef offsetPathTemplate (expr p, i) (text offsetFunction) =
     save returnPath;
  	path returnPath;
     if i = 0:
-		save offsetPathTime, offsetPathLength, instantDirection, nextDirection;
-		pair instantDirection, nextDirection;
-		numeric offsetPathTime, offsetPathLength, currentAngle;
+		save offsetPathTime, offsetPathLength;
+		numeric offsetPathTime, offsetPathLength;
+		%save instantDirection, nextDirection;
+		%pair instantDirection, nextDirection;
     fi;
     offsetPathTime := min(i, length(p));
     if (arclength(p) > 0):
@@ -456,11 +457,11 @@ vardef offsetPathGenerate (expr p, q, i) =
         c2 := postcontrol 0 of ps;
         c3 := precontrol 1 of ps;
         c4 := point 1 of ps;
-        c5 := point 0 of returnPath;
         if (abs(c3-c4)>0)
             and (abs(c1-c2) > 0)
             and (abs(c1-c4) > 0)
             and (abs(direction i of q) > 0):
+			c5 := point 0 of returnPath;
             c6 := c4 shifted (unitvector(c4 - c3) rotated 90 scaled ypart(point i + 1 of q));
             l1 := abs(c6-c5);
             l2 := abs(c4-c1);
