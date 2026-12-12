@@ -375,16 +375,12 @@ enddef;
 vardef offsetPathTemplate (expr p, i) (text offsetFunction) =
     save returnPath;
  	path returnPath;
-    if i = 0: % A bit hacky, but those are reassigned anyway, so we can save some variable instance identifiers
+    if i = 0:
 		save offsetPathTime, offsetPathLength, instantDirection, nextDirection;
 		pair instantDirection, nextDirection;
 		numeric offsetPathTime, offsetPathLength, currentAngle;
     fi;
-    if (i <= length(p)):
-        offsetPathTime := i;
-    else:
-        offsetPathTime := length(p);
-    fi;
+    offsetPathTime := min(i, length(p));
     if (arclength(p) > 0):
         offsetPathLength := arclength(subpath (0, i) of p)/arclength(p);
     else:
@@ -421,9 +417,9 @@ enddef;
 vardef offsetPathGenerate (expr p, q, i) =
     save returnPath;
     path returnPath;
-    if (i = 0): % A bit hacky, but those are reassigned anyway, so we can save some variable instance identifiers
+    if (i = 0):
 		save curvatureCompensation, c, d, a, l, pl, ps;
-		path pl[];
+		path pl[], ps;
 		pair c[], d[];
 		numeric a[], l[], curvatureCompensation;
     fi;
@@ -455,7 +451,6 @@ vardef offsetPathGenerate (expr p, q, i) =
         returnPath := c2 shifted (unitvector( (point i-1/10 of p) - (point i+1/10 of p) rotated -90) scaled ypart (point i of q));
     fi;
     if i < length(p):
-        path ps;
         ps := subpath (i, i + 1) of p;
         c1 := point 0 of ps;
         c2 := postcontrol 0 of ps;
@@ -463,8 +458,8 @@ vardef offsetPathGenerate (expr p, q, i) =
         c4 := point 1 of ps;
         c5 := point 0 of returnPath;
         if (abs(c3-c4)>0)
-            and (abs(c1-c2)>0)
-            and (abs(c1-c4)>0)
+            and (abs(c1-c2) > 0)
+            and (abs(c1-c4) > 0)
             and (abs(direction i of q) > 0):
             c6 := c4 shifted (unitvector(c4 - c3) rotated 90 scaled ypart(point i + 1 of q));
             l1 := abs(c6-c5);
@@ -485,10 +480,7 @@ vardef offsetPathGenerate (expr p, q, i) =
 			%	a2 := angle((point (i + 1 + 1/10) of q) - (point (i + 1 - 1/10) of q));
             %fi;
             l3 := abs(c5-c6);
-            l4 := abs(c1-c4);
-            if l4 < l3/50:
-				l4 := l3/50;
-            fi;
+            l4 := max(abs(c1-c4), l3/50);
             c7 := (c2 - c1) scaled (l3/l4) rotated a1 shifted c5;
             c8 := (c3 - c4) scaled (l3/l4) rotated a2 shifted c6;
             returnPath := returnPath .. controls c7 and c8 .. offsetPathGenerate (p, q, i + 1);
