@@ -29,14 +29,11 @@ vardef sin primary x = (sind(x*radian)) enddef;
 vardef cos primary x = (cosd(x*radian)) enddef;
 
 vardef log (expr n, b) =
-    save rv;
-    numeric rv;
     if n > 0:
-        rv := (mlog(n)/mlog(b));
+        (mlog(n)/mlog(b))
     else:
-        rv := 0;
-    fi;
-    rv
+        0
+    fi
 enddef;
 
 vardef arcsind primary x = angle((1+-+x,x)) enddef;
@@ -419,10 +416,14 @@ enddef;
 %
 
 vardef offsetPathGenerate (expr p, q, i) =
-    save returnPath, curvatureCompensation, c, d, a, l, pl, ps;
-    path returnPath, pl[];
-    pair c[], d[];
-    numeric a[], l[], curvatureCompensation;
+    save returnPath;
+    path returnPath;
+    if (i = 0): % A bit hacky, but those are reassigned anyway, so we can save some variable instance identifiers
+		save curvatureCompensation, c, d, a, l, pl, ps;
+		path pl[];
+		pair c[], d[];
+		numeric a[], l[], curvatureCompensation;
+    fi;
     c1 := precontrol i of p;
     c2 := point i of p;
     c3 := postcontrol i of p;
