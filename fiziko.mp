@@ -419,33 +419,32 @@ vardef offsetPathGenerate (expr p, q, i) =
     save returnPath;
     path returnPath;
     if (i = 0):
-		save curvatureCompensation, c, d, a, l, pl, ps;
-		path pl[], ps;
-		pair c[], d[];
+		save curvatureCompensation, d, a, c, l, ps;
+		path ps;
+		pair d[], c[];
 		numeric a[], l[], curvatureCompensation;
     fi;
     c1 := precontrol i of p;
     c2 := point i of p;
     c3 := postcontrol i of p;
-    if abs(c1-c2) = 0:
-        c1 := c2 shifted (c2-c3);
-    fi;
-    if abs(c3-c2) = 0:
-        c3 := c2 shifted (c2-c1);
-    fi;
+	if abs(c1 - c2) = 0:
+		c1 := c2 shifted (c2 - c3);
+	fi;
+	if abs(c2 - c3) = 0:
+		c3 := c2 shifted (c2 - c1);
+	fi;
     if (abs(c1-c2) > 0) and (abs(c2-c3) > 0):
-        d1 := unitvector(c1-c2) rotated -90;
-        d2 := unitvector(c2-c3) rotated -90;
-        pl1 := (unitvector(c2-c1)--unitvector(c1-c2))
-            scaled arclength(subpath (i - 1/2, i + 1/2) of p)
-            shifted (point i of p shifted (d1 scaled ypart(point i of q)));
-        pl2 := (unitvector(c2-c3)--unitvector(c3-c2))
-            scaled arclength(subpath (i - 1/2, i + 1/2) of p)
-            shifted (point i of p shifted (d2 scaled ypart(point i of q)));
-        if (abs(angle(d1) - angle(d2)) > 2) and (xpart(pl1 intersectiontimes pl2) > 0):
-            c4 := pl1 intersectionpoint pl2;
+		l1 := ypart(point i of q);
+		a1 := angle(c1-c2);
+		a2 := angle(c2-c3);
+        if (abs(a1-a2) > 10) and (abs(a1-a2) < 170):
+			d1 := (unitvector(c1-c2) rotated -90) scaled l1;
+			d2 := (unitvector(c2-c3) rotated -90) scaled l1;
+			%c4 = whatever [c2 shifted d1, c1 shifted d1]; % more readable but eats too many variable instances
+			%c4 = whatever [c2 shifted d2, c3 shifted d2];
+			c4 := c2 shifted (unitvector(d1 + d2)*l1/cosd((a1 - a2)/2));
         else:
-            c4 := c2 shifted (d1 scaled ypart(point i of q));
+            c4 := c2 shifted ((unitvector(c1 - c2) rotated -90) scaled l1); % shifted d1
         fi;
         returnPath := c4;
     else:
@@ -1298,9 +1297,10 @@ enddef;
 %
 
 vardef isoLines (suffix xy)(expr cs, l, s) =
-    save xxyy, i, j, c, v, sqB, iL, lvl, isNotMasked;
-    numeric c[], v[], sqB, sqbM;
+    save xxyy, i, j, c, v, sqB, iL, lvl, isNotMasked, opTemplate;
+    numeric c[], v[], sqB;
     boolean isNotMasked, xxyy[][];
+    path opTemplate;
     isNotMasked := true;
     lvl := l;
     path iL;
@@ -1317,23 +1317,21 @@ vardef isoLines (suffix xy)(expr cs, l, s) =
 						c3 := xy[i+1][j]+lvl;
 						c4 := xy[i+1][j+1]+lvl;
 						sqB := 0;
-						sqBm := 0;
 						if (abs(sign(c1)+sign(c2)+sign(c3)+sign(c4)) < 4):
 							iL := cLine (xy)((i, j), (0, 0), 0, cs) scaled s;
-							brushGenerate (reverse(iL),
-							offsetPathTemplate(iL, 0)(
-							1/16minStrokeWidth
-								/(1/64 + 2(
-									if (offsetPathTime < length(iL) - 1):
-										(offsetPathTime - floor(offsetPathTime))
-											[v[floor(sqB + offsetPathTime)],
-											v[ceiling(sqB + offsetPathTime)]]
-									else:
-										1
-									fi
-									))
-							)
-							, 0);
+							opTemplate := offsetPathTemplate(iL, 0)(
+								1/8minStrokeWidth + 1/16minStrokeWidth
+									/(1/32 + 2(
+										if (offsetPathTime < length(iL) - 1):
+											(offsetPathTime - floor(offsetPathTime))
+												[v[sqB + floor(offsetPathTime)],
+												v[sqB + ceiling(offsetPathTime)]]
+										else:
+											1
+										fi
+										))
+								);
+							brushGenerate (reverse(iL), opTemplate, 0);
 						fi;
 					fi;
 				fi;
@@ -1414,7 +1412,6 @@ vardef cLine (suffix xy)(expr ij, dr, st, cs) =
 		fi;	
     fi;
     if (st < sqB): sqB := st; fi;
-    if (st > sqBm): sqBm := st; fi;
     v[st] := sqS;
     outputPath
 enddef;
@@ -2223,7 +2220,10 @@ vardef woodBlock (expr w, l) =
             i := -1;
             j := 0;
             forever:
-                wKnot[-1] := (uniformdeviate(wS*woodBlockDetail + woodKnotRadius*woodBlockDetail/woodBlockRes), uniformdeviate(lS*woodBlockDetail + woodKnotRadius*woodBlockDetail/woodBlockRes)) shifted (-1/2woodKnotRadius*woodBlockDetail/woodBlockRes, -1/2woodKnotRadius*woodBlockDetail/woodBlockRes);
+                wKnot[-1] := 
+					(uniformdeviate(wS*woodBlockDetail + woodKnotRadius*woodBlockDetail/woodBlockRes), 
+					uniformdeviate(lS*woodBlockDetail + woodKnotRadius*woodBlockDetail/woodBlockRes)) 
+					shifted (-1/2woodKnotRadius*woodBlockDetail/woodBlockRes, -1/2woodKnotRadius*woodBlockDetail/woodBlockRes);
                 cl := 0;
                 if (i > -1):
                     for k := 0 step 1 until i:
