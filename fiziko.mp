@@ -421,8 +421,7 @@ vardef offsetPathGenerate (expr p, q, i) =
     save returnPath;
     path returnPath;
     if (i = 0):
-		save curvatureCompensation, d, a, c, l, ps;
-		path ps;
+		save curvatureCompensation, d, a, c, l;
 		pair d[], c[];
 		numeric a[], l[], curvatureCompensation;
     fi;
@@ -439,7 +438,7 @@ vardef offsetPathGenerate (expr p, q, i) =
 		l1 := ypart(point i of q);
 		a1 := angle(c1-c2);
 		a2 := angle(c2-c3);
-        if (abs(a1-a2) > 10) and (abs(a1-a2) < 170):
+        if (abs(a1-a2) > 10) and (abs(a1-a2) < 170) and (l1 > 0):
 			d1 := (unitvector(c1-c2) rotated -90) scaled l1;
 			d2 := (unitvector(c2-c3) rotated -90) scaled l1;
 			%c4 = whatever [c2 shifted d1, c1 shifted d1]; % more readable but eats too many variable instances
@@ -453,19 +452,18 @@ vardef offsetPathGenerate (expr p, q, i) =
         returnPath := c2 shifted (unitvector( (point i-1/10 of p) - (point i+1/10 of p) rotated -90) scaled ypart (point i of q));
     fi;
     if i < length(p):
-        ps := subpath (i, i + 1) of p;
-        c1 := point 0 of ps;
-        c2 := postcontrol 0 of ps;
-        c3 := precontrol 1 of ps;
-        c4 := point 1 of ps;
-        if (abs(c3-c4)>0)
-            and (abs(c1-c2) > 0)
-            and (abs(c1-c4) > 0)
+        %c2 := point i of p;
+        %c3 := postcontrol i of p;
+        c4 := precontrol i + 1 of p;
+        c5 := point i + 1 of p;
+        if (abs(c4-c5)>0)
+            and (abs(c2-c3) > 0)
+            and (abs(c2-c5) > 0)
             and (abs(direction i of q) > 0):
-			c5 := point 0 of returnPath;
-            c6 := c4 shifted (unitvector(c4 - c3) rotated 90 scaled ypart(point i + 1 of q));
-            l1 := abs(c6-c5);
-            l2 := abs(c4-c1);
+			c6 := point 0 of returnPath;
+            c7 := c5 shifted (unitvector(c5 - c4) rotated 90 scaled ypart(point i + 1 of q));
+            l1 := abs(c7-c6);
+            l2 := abs(c5-c2);
             if l2 > l1/50:
 				curvatureCompensation := l1/l2; % it's very rough, but it's better than nothing
 			else:
@@ -481,11 +479,11 @@ vardef offsetPathGenerate (expr p, q, i) =
             %else:
 			%	a2 := angle((point (i + 1 + 1/10) of q) - (point (i + 1 - 1/10) of q));
             %fi;
-            l3 := abs(c5-c6);
-            l4 := max(abs(c1-c4), l3/50);
-            c7 := (c2 - c1) scaled (l3/l4) rotated a1 shifted c5;
-            c8 := (c3 - c4) scaled (l3/l4) rotated a2 shifted c6;
-            returnPath := returnPath .. controls c7 and c8 .. offsetPathGenerate (p, q, i + 1);
+            l3 := abs(c6-c7);
+            l4 := max(abs(c2-c5), l3/50);
+            c8 := (c3 - c2) scaled (l3/l4) rotated a1 shifted c6;
+            c9 := (c4 - c5) scaled (l3/l4) rotated a2 shifted c7;
+            returnPath := returnPath .. controls c8 and c9 .. offsetPathGenerate (p, q, i + 1);
         else:
             returnPath := returnPath -- offsetPathGenerate (p, q, i + 1);
         fi;
