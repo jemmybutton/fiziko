@@ -373,8 +373,9 @@ enddef;
 %
 
 vardef offsetPathTemplate (expr p, i) (text offsetFunction) =
-    save returnPath;
+    save returnPath, t;
  	path returnPath;
+ 	numeric t;
     if i = 0:
 		save offsetPathTime, offsetPathLength;
 		numeric offsetPathTime, offsetPathLength;
@@ -382,12 +383,13 @@ vardef offsetPathTemplate (expr p, i) (text offsetFunction) =
 		%pair instantDirection, nextDirection;
     fi;
     offsetPathTime := min(i, length(p));
-    if (arclength(p) > 0):
-        offsetPathLength := arclength(subpath (0, i) of p)/arclength(p);
+    t := arclength(subpath (0, i) of p);
+    if (t > 0):
+        offsetPathLength := t/arclength(p);
     else:
         offsetPathLength := 0;
     fi;
-    returnPath := (arclength(subpath (0, i) of p), offsetFunction);
+    returnPath := (t, offsetFunction);
     if (i < length(p)):
         % this thing is glitchy, but should be more accurate
         %if (arclength(subpath (0, i) of p) < arclength(subpath (0, i + 1/4) of p)):
@@ -442,7 +444,7 @@ vardef offsetPathGenerate (expr p, q, i) =
 			d2 := (unitvector(c2-c3) rotated -90) scaled l1;
 			%c4 = whatever [c2 shifted d1, c1 shifted d1]; % more readable but eats too many variable instances
 			%c4 = whatever [c2 shifted d2, c3 shifted d2];
-			c4 := c2 shifted (unitvector(d1 + d2)*abs(l1)/cosd((a1 - a2)/2));
+			c4 := c2 shifted (unitvector(d1 + d2)*abs(l1)/cosd((a1 - a2)/2)); % abs here prevents paths negative offset. might be a problem in the future, but not at the moment
         else:
             c4 := c2 shifted ((unitvector(c1 - c2) rotated -90) scaled l1); % shifted d1
         fi;
