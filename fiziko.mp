@@ -442,7 +442,7 @@ vardef offsetPathGenerate (expr p, q, i) =
 			d2 := (unitvector(c2-c3) rotated -90) scaled l1;
 			%c4 = whatever [c2 shifted d1, c1 shifted d1]; % more readable but eats too many variable instances
 			%c4 = whatever [c2 shifted d2, c3 shifted d2];
-			c4 := c2 shifted (unitvector(d1 + d2)*l1/cosd((a1 - a2)/2));
+			c4 := c2 shifted (unitvector(d1 + d2)*abs(l1)/cosd((a1 - a2)/2));
         else:
             c4 := c2 shifted ((unitvector(c1 - c2) rotated -90) scaled l1); % shifted d1
         fi;
@@ -1320,8 +1320,8 @@ vardef isoLines (suffix xy)(expr cs, l, s) =
 						if (abs(sign(c1)+sign(c2)+sign(c3)+sign(c4)) < 4):
 							iL := cLine (xy)((i, j), (0, 0), 0, cs) scaled s;
 							opTemplate := offsetPathTemplate(iL, 0)(
-								1/8minStrokeWidth + 1/16minStrokeWidth
-									/(1/32 + 2(
+								1/16minStrokeWidth
+									/(1/64 + 2(
 										if (offsetPathTime < length(iL) - 1):
 											(offsetPathTime - floor(offsetPathTime))
 												[v[sqB + floor(offsetPathTime)],
@@ -1381,7 +1381,7 @@ vardef cLine (suffix xy)(expr ij, dr, st, cs) =
 				isoLinesMask[i][j] := false;
 			fi;	
             if (dr = (0, 0)):
-                outputPath := cLine (xy)(ij shifted dd2, dd2, st + 1,cs) -- p1 -- p2 -- cLine (xy)(ij shifted dd1, dd1, st - 1,cs);
+                outputPath := cLine (xy)(ij shifted dd2, dd2, st + 1,cs) -- p2 -- p1 -- cLine (xy)(ij shifted dd1, dd1, st - 1,cs);
             else:
                 nd := 0;
                 if (unknown(xxyy[i + xpart(dd1)][j + ypart(dd1)])):
