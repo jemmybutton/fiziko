@@ -51,9 +51,9 @@ vardef dirRad primary x = dir(x*radian) enddef;
 % used here and there.
 
 vardef sign (expr x)=
-    if x > 0: 1 fi
-    if x < 0: -1 fi
-    if x = 0: 1 fi
+    if x > 0: 1
+    elseif x < 0: -1
+    elseif x = 0: 1 fi
 enddef;
 
 % This is inverted `clip`
@@ -125,55 +125,81 @@ begingroup
 endgroup
 enddef;
 
-vardef countIntersections (expr p, q, n) =
-begingroup
-	save t, uv, collin, rv;
-	pair t, uv[], rv[];
-	numeric collin;
+vardef countIntersections (expr p, q, maxNIntersections, checkForCollinearity) =
+	save t, rv;
+	pair t;
+	if maxNIntersections > -1:
+		save intersectionsLeft;
+		numeric intersectionsLeft;
+		intersectionsLeft := maxNIntersections;
+	fi;
+	if checkForCollinearity:
+		save uv, collin;
+		numeric collin;
+		pair uv[], rv[];
+	else:
+		numeric rv[];
+	fi;
 	t := p intersectiontimes q;
-	if (xpart(t) > 0) and (n < 10):
-		uv1 := direction xpart(t) of p;
-		uv2 := direction ypart(t) of q;
-		if (length(uv1) > 0) and (length(uv2) > 0):
-			uv1 := unitvector(uv1);
-			uv2 := unitvector(uv2);
-			collin := 0;
-			if (abs(xpart uv2 * ypart uv1 - ypart uv2 * xpart uv1) < 1/10):
+	if (xpart(t) > 0):
+		if checkForCollinearity:
+			uv1 := direction xpart(t) of p;
+			uv2 := direction ypart(t) of q;
+			if (length(uv1) > 0) and (length(uv2) > 0):
+				uv1 := unitvector(uv1);
+				uv2 := unitvector(uv2);
+				collin := 0;
+				if (abs(xpart uv2 * ypart uv1 - ypart uv2 * xpart uv1) < 1/10):
+					collin := 1;
+				fi;
+			else:
 				collin := 1;
 			fi;
-		else:
-			collin := 1;
 		fi;
-		rv1 := countIntersections (subpath (0, xpart(t) - 10epsilon) of p, q, n + 1);
-		rv2 := countIntersections (subpath (xpart(t) + 10epsilon, length(p)) of p, q, n + 1);
-		rv3 := rv1 + rv2 + (1, collin);
+		intersectionsLeft := intersectionsLeft - 1;
+		if (intersectionsLeft > 0):
+			rv1 := countIntersections (subpath (0, xpart(t) - 10epsilon) of p, q, -1, checkForCollinearity);
+		else:
+			if checkForCollinearity: rv1 := (0, 0); else: rv1 := 0; fi;
+		fi;
+		if (intersectionsLeft > 0):
+			rv2 := countIntersections (subpath (xpart(t) + 10epsilon, length(p)) of p, q, -1, checkForCollinearity);
+		else:
+			if checkForCollinearity: rv2 := (0, 0); else: rv2 := 0; fi;
+		fi;
+		if checkForCollinearity:
+			rv3 := rv1 + rv2 + (1, collin);
+		else:
+			rv3 := rv1 + rv2 + 1;
+		fi;
 	else:
-		rv3 := (0, 0);
+		if checkForCollinearity:
+			rv3 := (0, 0);
+		else:
+			rv3 := 0;
+		fi;
 	fi;
 	rv3
-endgroup
 enddef;
 
 primarydef a isInsideAlt p =
 begingroup
-	save distantPoint, t, q, n, d, ang, uv, rv, noTangents, countInt;
+	save distantPoint, t, q, n, d, uv, rv, noTangents, countInt;
 	path q[];
 	pair t[], distantPoint, uv[], countInt;
-	numeric n, d, ang;
+	numeric n, d;
 	boolean rv, noTangents;
-	ang := 0;
 	d := abs(ulcorner(p--a) - lrcorner(p--a));
-	forever:
+	for ang := 0 step 14 until 1000:
 		n := 0;
 		q1 := a -- (a shifted (dir(ang)*d));
 		noTangents := true;
-		countInt := countIntersections (q1, p, 0);
+		countInt := countIntersections (q1, p, 32, true);
 		if (ypart(countInt) > 0):
 			noTangents := false;
 		else:
 			n := xpart(countInt);
 		fi;
-		ang := ang + 14;
 		exitif noTangents;
 	endfor;
 	if odd n:
@@ -293,7 +319,7 @@ def defineMinStrokeWidth (expr msw) =
     pen thinpen, thickpen, normalpen, fatpen, stipplepen;
 
     thinpen := pencircle scaled minStrokeWidth;
-    normalpen := pencircle scaled 2minStrokeWidth;
+    normalpen := pencircle scaled 3/2minStrokeWidth;
     thickpen := pencircle scaled 3minStrokeWidth;
     fatpen := pencircle scaled 6minStrokeWidth;
     stipplepen := pencircle scaled stippleSize;
@@ -649,12 +675,10 @@ vardef thinBrushPattern (expr w, l) =
     % so filled area per unit length remains adequate and dashes are aligned
     % with segments
     % d1*mSW = (d1*w + d2*w) -> d2=d1(mSW-w)/w
-    d1 := (1/2minDashStrokeLength) + (((d0/minStrokeWidth)**(5/2))*1/2minDashStrokeLength);
-    d1 := d1 + 1/2uniformdeviate(d1);
+    d1 := ((1/2minDashStrokeLength) + (((d0/minStrokeWidth)**(5/2))*1/2minDashStrokeLength)) * (1 + uniformdeviate(1/2));
     d2 := (minStrokeWidth - d0)*(d1/d0);
     d3 := round(l/(d2 + d1));
-    if (d3 < 1): d3 := 1; fi;
-    d4 := (l/d3)/(d2 + d1);
+    d4 := (l/(if (d3 < 1): 1 else: d3 fi))/(d2 + d1);
     d1 := d1*d4;
     d2 := d2*d4;
     if (uniformdeviate(2) > 1):
@@ -1137,7 +1161,7 @@ vardef normalVectorToLightness (expr normalVector, d, q) =
         returnValue := 0;
     fi;
     if invertedLight:
-		returnValue := 1 - returnValue;
+		returnValue := (1 - returnValue)**2;
 	fi;
     returnValue
 enddef;
@@ -2630,7 +2654,7 @@ vardef knotFromStrands (suffix knotName) =
                     save drawTubeEnds;
                     boolean drawTubeEnds;
                     drawTubeEnds := false;
-                    draw tube.scantokens(segmentStyle[j])(pathSegments[j])(segmentWidth[j]) if segmentStyle[j] = "e": withpen thickpen fi;
+                    draw tube.scantokens(segmentStyle[j])(pathSegments[j])(segmentWidth[j]) if segmentStyle[j] = "e": withpen normalpen fi;
                     tmpShadows := tmpShadows + 1;
                     allShadowPaths[tmpShadows] := tubeOutline;
                 endfor;
