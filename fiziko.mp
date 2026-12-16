@@ -158,12 +158,12 @@ vardef countIntersections (expr p, q, maxNIntersections, checkForCollinearity) =
 		fi;
 		intersectionsLeft := intersectionsLeft - 1;
 		if (intersectionsLeft > 0):
-			rv1 := countIntersections (subpath (0, xpart(t) - 10epsilon) of p, q, -1, checkForCollinearity);
+			rv1 := countIntersections (subpath (0, xpart(t) - 20epsilon) of p, q, -1, checkForCollinearity);
 		else:
 			if checkForCollinearity: rv1 := (0, 0); else: rv1 := 0; fi;
 		fi;
 		if (intersectionsLeft > 0):
-			rv2 := countIntersections (subpath (xpart(t) + 10epsilon, length(p)) of p, q, -1, checkForCollinearity);
+			rv2 := countIntersections (subpath (xpart(t) + 20epsilon, length(p)) of p, q, -1, checkForCollinearity);
 		else:
 			if checkForCollinearity: rv2 := (0, 0); else: rv2 := 0; fi;
 		fi;
