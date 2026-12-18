@@ -12,7 +12,7 @@ basicstyle=\scriptsize
 }
 
 \author{Sergey Slyusarev}
-\title{``fiziko'' v. 0.2.1 package for \METAPOST}
+\title{``fiziko'' v. 0.2.2 package for \METAPOST}
 
 \begin{document}
 \maketitle
@@ -45,7 +45,7 @@ input fiziko.mp
 A few global variables control different aspects of the behavior of the provided macros. Not all possible values are meaningful and some will definitely result in ugly pictures or errors.
 
 \subsection{minStrokeWidth}
-This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one quarter of a point. There are several things that depend on this value, so it's convenient to change it using a macro:
+This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one third of a point. There are several things that depend on this value, so it's convenient to change it using a macro:
 
 \begin{lstlisting}
 defineMinStrokeWidth(1/2pt);
@@ -125,6 +125,21 @@ This macro returns a \texttt{picture} of a sphere with specified diameter shaded
 \begin{mplibcode}
     for i := 1 step 1 until 6:
         draw sphere.c(i*1/4cm) shifted (1/2cm*(i*(i+1))/2, 0);
+    endfor;
+\end{mplibcode}
+
+\subsection{sphere.cs (\emph{diameter})}
+This macro returns a \texttt{picture} of a sphere with specified diameter shaded with concentric strokes. Unlike \texttt{sphere.c}, the strokes are distributed evenly regardless of the sphere size, and won't align with \texttt{tube.l}. But it works better for standalone spheres, especially small ones, though the difference is subtle.
+
+\begin{lstlisting}
+    for i := 1 step 1 until 6:
+        draw sphere.cs(i*1/4cm) shifted (1/2cm*(i*(i+1))/2, 0);
+    endfor;
+\end{lstlisting}
+
+\begin{mplibcode}
+    for i := 1 step 1 until 6:
+        draw sphere.cs(i*1/4cm) shifted (1/2cm*(i*(i+1))/2, 0);
     endfor;
 \end{mplibcode}
 
@@ -573,6 +588,16 @@ This macro returns a \texttt{path} that represent a section of a lens with given
     draw lens((-10, -5), 1/4, 2, cm) shifted (2cm, 0);
     draw lens((infinity, 7), 1/4, 2, cm) shifted (4cm, 0);
 \end{mplibcode}
+
+%\section{Ornaments}
+
+%In addition to physics and math-related illustration tools, fiziko also includes vinjeto—a set of macros to produce prcedrally-generated vignettes. It's not turned on by default, and can be added like this:
+
+%\begin{lstlisting}
+%input vinjeto.mp
+%\end{lstlisting}
+
+%If fiziko is not loaded yet, vinjeto will try and load it on its on.
 
 \section{Auxilary macros}
 Some macros that not related to physical problems at all are listed below.

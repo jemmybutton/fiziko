@@ -21,6 +21,9 @@
 % Here we define some things of general interest
 %
 
+boolean fizikoLoaded;
+fizikoLoaded := true;
+
 pi := 3.1415926;
 radian := 180/pi;
 
@@ -308,7 +311,7 @@ def defineMinStrokeWidth (expr msw) =
     dashStrokeWidthStep := (minStrokeWidth - minDashStrokeWidth)/16;
 
     % all the shading algorithms need to know how close lines should be packed
-    shadingDensity := 3maxShadingStrokeWidth;
+    shadingDensity := 5/2maxShadingStrokeWidth;
 
     stippleSize := 3/2minStrokeWidth;
     minStippleStep := 1/2stippleSize;
@@ -325,7 +328,7 @@ def defineMinStrokeWidth (expr msw) =
     stipplepen := pencircle scaled stippleSize;
 enddef;
 
-defineMinStrokeWidth(1/4pt);
+defineMinStrokeWidth(1/3pt);
 
 % here we set global light direction
 
@@ -966,29 +969,33 @@ vardef sphere@#(expr d) =
     path currentCircle, origCircle;
     numeric currentRadius, currentDepth, order;
     picture shadingPicture;
-    if (str @# = "") or (str @# = "c"):
+    if (str @# = "") or (str @# = "c") or (str @# = "cs"):
         lineDensity := shadingDensity;
     elseif (str @# = "s"):
         lineDensity := stippleShadingDensity;
     fi;
     origCircle := fullcircle;
-    order := 2**ceiling(log((1/2d)/lineDensity, 2));
+	if (str @# = "cs"):
+		order := ceiling(d/2lineDensity);
+    else:
+		order := 2**ceiling(log((1/2d)/lineDensity, 2));
+	fi;
     image(
         draw fullcircle scaled d withpen thinpen;
         shadingPicture := image(
             for i := 1 upto order:
                 currentRadius := i/order;
                 currentCircle := origCircle scaled (currentRadius*d) rotated uniformdeviate (1/4pi);
-                if odd(i):
-                    circleThickness := maxShadingStrokeWidth * ((abs(d - (lineDensity*order)))/order);
-                else:
-                    circleThickness := maxShadingStrokeWidth;
-                fi;
+				if odd(i) and (str @# <> "cs"):
+					circleThickness := maxShadingStrokeWidth * ((abs(d - (lineDensity*order)))/order);
+				else:
+					circleThickness := maxShadingStrokeWidth;
+				fi;
                 currentDepth:= -(1-sqrt(1-currentRadius**2))*(1/2d);
                 if shadowsEnabled:
                     currentCircle := shadowCut(currentCircle, currentDepth);
                 fi;
-                if (str @# = "") or (str @# = "c"):
+                if (str @# = "") or (str @# = "c") or (str @# = "cs"):
                     brushGenerate (currentCircle,
                         offsetPathTemplate (currentCircle, 0) (
                             circleThickness
