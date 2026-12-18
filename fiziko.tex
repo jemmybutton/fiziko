@@ -614,14 +614,14 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     picture ornamentSeedImage;
     ornamentSeedImage := image(
         draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
-        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
      );
-    draw produceOrnamentImage(ornamentSeedImage, 1, 0, 2, 2, 1);
+    draw produceOrnamentImage(ornamentSeedImage, 1, 0, 3, 2, 0);
     ornamentSeedImage := image(
-        draw fullcircle scaled 2cm withcolor (1, 1, 0);
-        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+        draw fullcircle scaled 1cm withcolor (1, 1, 0);
+        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
      );
-    draw produceOrnamentImage(ornamentSeedImage, 1.5, 1, 2, 2, 1) shifted (4cm, 0);	
+    draw produceOrnamentImage(ornamentSeedImage, 1.5, 1, 3, 2, 1) shifted (4cm, 0);	
 \end{lstlisting}
 
 \begin{mplibcode}
@@ -629,17 +629,17 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     picture ornamentSeedImage;
     ornamentSeedImage := image(
         draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
-        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
      );
     draw produceOrnamentImage(ornamentSeedImage, 1, 0, 3, 2, 0);
     ornamentSeedImage := image(
         draw fullcircle scaled 1cm withcolor (1, 1, 0);
-        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
      );
-    draw produceOrnamentImage(ornamentSeedImage, 1.5, 1, 2, 2, 1) shifted (4cm, 0);	
+    draw produceOrnamentImage(ornamentSeedImage, 1.5, 1, 3, 2, 1) shifted (4cm, 0);	
 \end{mplibcode}
 
-\section{Auxilary macros}
+\section{Auxiliary macros}
 Some macros that not related to physical problems at all are listed below.
 
 \subsection{\emph{picture} maskedWith \emph{path}}
@@ -828,7 +828,7 @@ Line 3 describe initial setup. Line 4 is problem's solution. Lines 8--11 set all
         draw p1 -- p3 -- p2 withpen thickpen; 
         draw p3 -- p4 withpen thickpen;
     ) maskedWith (pulleyOutline shifted p5);
-    draw sphere.c(d2) shifted p4 shifted (0, -1/2d2);
+    draw sphere.cs(d2) shifted p4 shifted (0, -1/2d2);
     dotlabel.llft(btex $A$ etex, p1);
     dotlabel.lrt(btex $B$ etex, p2);
     dotlabel.ulft(btex $C$ etex, p4);
@@ -859,7 +859,7 @@ Line 3 describe initial setup. Line 4 is problem's solution. Lines 8--11 set all
         draw p1 -- p3 -- p2 withpen thickpen; 
         draw p3 -- p4 withpen thickpen;
     ) maskedWith (pulleyOutline shifted p5);
-    draw sphere.c(d2) shifted p4 shifted (0, -1/2d2);
+    draw sphere.cs(d2) shifted p4 shifted (0, -1/2d2);
     dotlabel.llft(btex $A$ etex, p1);
     dotlabel.lrt(btex $B$ etex, p2);
     dotlabel.ulft(btex $C$ etex, p4);

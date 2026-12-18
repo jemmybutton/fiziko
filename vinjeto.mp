@@ -110,7 +110,6 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 			sideSign := 1;
 			p1 := subpath (brBudTime, 0) of meristemPath[currentMeristemNumber];		
 		fi;
-		p1 := pathSubdivide(p1, 2);
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
 		if (t1 <= t0) and (arclength(p1) >= brScale):

@@ -373,7 +373,7 @@ vardef pathSubdivideBase (expr p, subdivideStep, i) =
     save returnPath, sp;
     path returnPath, sp;
     returnPath := point i of p;
-    if i<length(p):
+    if i < length(p):
       sp := subpath(i, i + subdivideStep) of p;
       returnPath := returnPath .. controls (postcontrol 0 of sp) and (precontrol 1 of sp) .. pathSubdivideBase (p, subdivideStep, i + subdivideStep);
     fi;
@@ -1121,6 +1121,10 @@ vardef orderFade (expr v, n)=
     else:
         0
     fi
+enddef;
+
+vardef adjustStepSize(expr d, s) =
+	d/floor(d/s)
 enddef;
 
 %
@@ -1980,50 +1984,53 @@ vardef pulley (expr d, a) =
 enddef;
 
 vardef pulleyWheel (expr d) =
-    save pw, r, i;
+    save pw, r;
     picture pw;
-    r1 := 7/9d;
     r2 := 8/9d;
-    r3 := 3/5d;
-    r4 := 1/8d;
-    if (r2-r1) > shadingDensity:
-        pw := image(
-            for i := r3 step 2shadingDensity until r2:
-            if (i <= r1) or (i >= r2):
-                thinBrushGenerate (fullcircle scaled i,
-                    offsetPathTemplate (fullcircle scaled i, 0) (
-                        2/3minStrokeWidth + minStrokeWidth
-                        * normalVectorToLightness(
-                            sphereAnglesToNormalVector(
-                                (angleRad(point offsetPathTime of fullcircle), arcsin(i/4d))
-                            ), 0, point offsetPathTime of fullcircle scaled i
-                        )
-                    ), 0);
-            else:
-                thinBrushGenerate (fullcircle scaled i,
-                    offsetPathTemplate (fullcircle scaled i, 0) (
-                        1/4minStrokeWidth + minStrokeWidth
-                        * normalVectorToLightness(
-                            sphereAnglesToNormalVector(
-                                (angleRad(point offsetPathTime of fullcircle) + pi, arcsin(1/2))
-                            ), 0, point offsetPathTime of fullcircle scaled i
-                        )
-                    ), 0);
-            fi;
-            endfor;
-            draw brush (fullcircle scaled r1)(minStrokeWidth);
-            draw brush (fullcircle scaled r2)(minStrokeWidth);
-            draw fullcircle scaled d withpen thinpen;
-            draw fullcircle scaled r3 withpen thinpen;
-            draw shadedEdge(reverse(fullcircle) scaled r4);
-        );
-    else:
-        pw := image(
-            draw shadedEdge (reverse(fullcircle) scaled r1);
-            draw fullcircle scaled d withpen thinpen;
-            draw fullcircle scaled r4 withpen thickpen;
-        )
+    if (d-r2) < 2shadingDensity:
+		r2 := d - 3shadingDensity;
     fi;
+    r1 := 7/8r2;
+    r3 := 3/5d + 2shadingDensity;
+    if (d-r3) < 2shadingDensity:
+		r3 := d - 2shadingDensity;
+	fi;
+    r4 := 1/7r2;
+	pw := image(
+		if (r2-r3) > 2shadingDensity:
+			for i := r3 step adjustStepSize(r2-r3, 2shadingDensity) until r2:
+				if (i <= r1) or (i >= r2):
+					thinBrushGenerate (fullcircle scaled i,
+						offsetPathTemplate (fullcircle scaled i, 0) (
+							2/3minStrokeWidth + minStrokeWidth
+							* normalVectorToLightness(
+								sphereAnglesToNormalVector(
+									(angleRad(point offsetPathTime of fullcircle), arcsin(i/4d))
+								), 0, point offsetPathTime of fullcircle scaled i
+							)
+						), 0);
+				else:
+					thinBrushGenerate (fullcircle scaled i,
+						offsetPathTemplate (fullcircle scaled i, 0) (
+							1/4minStrokeWidth + minStrokeWidth
+							* normalVectorToLightness(
+								sphereAnglesToNormalVector(
+									(angleRad(point offsetPathTime of fullcircle) + pi, arcsin(1/2))
+								), 0, point offsetPathTime of fullcircle scaled i
+							)
+						), 0);
+				fi;
+			endfor;
+		fi;
+		draw fullcircle scaled d withpen normalpen;
+		if r3 >= 2shadingDensity:
+			draw fullcircle scaled r3 withpen thinpen;
+		fi;
+		if ((d-r2) >= 2shadingDensity) and (abs(r2-r3) >= 2shadingDensity) :
+			draw fullcircle scaled r2 withpen thinpen;
+		fi;
+		draw shadedEdge(reverse(fullcircle) scaled r4);
+	);
     pw
 enddef;
 
@@ -2032,15 +2039,17 @@ enddef;
 %
 
 vardef wheel (expr d, a) =
-    save pc, p, r, i;
+    save pc, p, r, shadingStep;
     picture pc[];
     path p[];
     r1 := 2/8d;
-    r2 := d-6minStrokeWidth;
-    r3 := 7/8d-2shadingDensity;
-    if r1 > 3shadingDensity:
+    r2 := d - 3shadingDensity;
+    r3 := 7/8d;
+    if (r2-r3) < 2shadingDensity: r3 := r2 - 2shadingDensity; fi;
+    if (r1 > 2shadingDensity):
+		shadingStep := adjustStepSize(r3-r1, 2shadingDensity);
         pc1 := image(
-            for i := r1 step 2shadingDensity until r3:
+            for i := r1 step shadingStep until r3 - 1:
                 thinBrushGenerate (fullcircle scaled i,
                     offsetPathTemplate (fullcircle scaled i, 0) (
                         2/3minStrokeWidth + minStrokeWidth
@@ -2051,30 +2060,29 @@ vardef wheel (expr d, a) =
                         )
                     ), 0);
             endfor;
-            draw sphere.c(r1);
+            draw sphere.cs(r1);
             draw shadedEdge (reverse(fullcircle) scaled r3);
         );
     else:
         pc1 := image(
-            draw shadedEdge (fullcircle scaled d);
             draw shadedEdge (fullcircle scaled r1);
-            draw shadedEdge (reverse(fullcircle) scaled r2);
+            if (r2 > 0):
+				draw shadedEdge (reverse(fullcircle) scaled r2);
+			fi;
         );
     fi;
-    pc2 := image(fill fullcircle scaled d;) maskedWith (fullcircle scaled r2);
-    pc3 := image(
+    pc2 := image(
         p1 := reverse((1/3d, 1/4d) -- (-1/3d, 1/4d) -- (-1/2d, 1/2d) --  (1/2d, 1/2d) -- cycle) rotated a;
-        draw p1 withpen thinpen;
+        draw p1 withpen normalpen;
         draw gradientShade(p1, 180);
     );
-    pc3 := pc3 maskedWith (fullcircle scaled d);
+    pc2 := pc2 maskedWith (fullcircle scaled d);
     image(
         draw pc1;
         draw pc2;
-        draw pc3;
+        draw fullcircle scaled (d-2minStrokeWidth) withpen normalpen;
     )
 enddef;
-
 
 %
 % This one roughly finds the center of mass for a closed shape
