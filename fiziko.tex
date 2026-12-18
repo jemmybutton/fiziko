@@ -573,7 +573,6 @@ Setting \texttt{refraction coefficient} to 0 results in reflection instead of re
     endfor;
 \end{mplibcode}
 
-
 \subsection{lens (\emph{(left radius, right radius), thickness, diameter, units})}
 This macro returns a \texttt{path} that represent a section of a lens with given radii of curvature (positive value for convex, negative --- for concave), thickness (i. e. distance benween sides' centers) and diameter (i. e. height) in given arbitrary units.
 
@@ -589,15 +588,56 @@ This macro returns a \texttt{path} that represent a section of a lens with given
     draw lens((infinity, 7), 1/4, 2, cm) shifted (4cm, 0);
 \end{mplibcode}
 
-%\section{Ornaments}
+\section{Ornaments}
 
-%In addition to physics and math-related illustration tools, fiziko also includes vinjeto—a set of macros to produce prcedrally-generated vignettes. It's not turned on by default, and can be added like this:
+In addition to physics and math-related illustration tools, fiziko also includes vinjeto—a set of macros to produce prcedrally-generated vignettes. It's not turned on by default, and can be added like this:
 
-%\begin{lstlisting}
-%input vinjeto.mp
-%\end{lstlisting}
+\begin{lstlisting}
+input vinjeto.mp;
+\end{lstlisting}
 
-%If fiziko is not loaded yet, vinjeto will try and load it on its on.
+If fiziko is not loaded yet, vinjeto will try and load it on its on.
+
+\subsection{produceOrnamentImage (\emph{seed picture, scale factor, symmetry mode, N vine iterations, N leaf iterations, N berry iterations})}
+This macro returns a picture of an ornament grown on a \texttt{seed picture}.
+
+\texttt{seed picture} should be an image, containing paths used as guides for ornament generation. Each path's color in RGB determines its function. R channel is responsible for whether the path is visible in the final ornament. 0 — invisible, 1 — visible. G channel is responsible for whether new branches grow on the path or not. 0 — path only blocks branches from growing through it, 1 — new branches can grow on its \emph{right} side. B channel is reserved for future use.
+
+\texttt{scale factor} scales the ornament's details. 
+
+\texttt{symmetry mode} determines whether symmetrical branches are added. 0 — no symmetricat branches are added, 1 — branches rotated 180 degrees around the origin are added. For the latter to work properly the \texttt{seed picture} should also be rotationally symmetrical with respect to the origin.
+
+\texttt{N vine iterations}, \texttt{N leaf iterations}, and \texttt{N berry iterations} determine how many iterations of vines, leaves and berries are produced. Vines can grow new vines on them, so \texttt{N vine iterations} determines the number of vine generations. And for leaves and berries it roughly determines the numbers thereof which the algoritghm tries to fit.
+
+\begin{lstlisting}
+    input vinjeto.mp;
+    picture ornamentSeedImage;
+    ornamentSeedImage := image(
+        draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
+        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+     );
+    draw produceOrnamentImage(ornamentSeedImage, 1, 0, 2, 2, 1);
+    ornamentSeedImage := image(
+        draw fullcircle scaled 2cm withcolor (1, 1, 0);
+        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+     );
+    draw produceOrnamentImage(ornamentSeedImage, 1.5, 1, 2, 2, 1) shifted (4cm, 0);	
+\end{lstlisting}
+
+\begin{mplibcode}
+    input vinjeto.mp;
+    picture ornamentSeedImage;
+    ornamentSeedImage := image(
+        draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
+        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+     );
+    draw produceOrnamentImage(ornamentSeedImage, 1, 0, 3, 2, 0);
+    ornamentSeedImage := image(
+        draw fullcircle scaled 1cm withcolor (1, 1, 0);
+        draw fullcircle scaled 7/2cm withcolor (0, 0, 0);
+     );
+    draw produceOrnamentImage(ornamentSeedImage, 1.5, 1, 2, 2, 1) shifted (4cm, 0);	
+\end{mplibcode}
 
 \section{Auxilary macros}
 Some macros that not related to physical problems at all are listed below.
