@@ -1,9 +1,12 @@
 # fiziko
 
-![pulley](https://user-images.githubusercontent.com/7447349/45599924-c3a3f700-b9fc-11e8-9996-f27555c4ded5.png)
 
-This MetaPost library was initially written to automate some elements of black and white illustrations for a physics textbook. First and foremost it provides functions to draw things like lines of variable width, shaded spheres and tubes of different kinds, which can be used to produce images of a variety of objects. The library also contains functions to draw some objects constructed from these primitives.
+<img src="https://github.com/user-attachments/assets/841dc0a3-c4a2-4c13-8333-08a6e852248b" width="100%">
 
-![knots](https://user-images.githubusercontent.com/7447349/69825221-8e5d8080-121f-11ea-956e-cb58f7483d6b.png)
+This MetaPost library was originally written to automate certain elements of black-and-white illustrations for a physics textbook. It provides functions for drawing things like lines of variable width, shaded spheres and tubes of various kinds, as well as some higher-level functions which build different objects from these primitives. This library also includes tools for procedurally generated wood texture and floral ornaments.
+
+<img src="https://github.com/user-attachments/assets/c0fc5dd0-4aae-44a1-9c34-009267dbc3cc" width="100%">
 
 Here's a [blog post](https://m.habr.com/en/post/454376/) describing the project in more detail.
+
+<img src="https://github.com/user-attachments/assets/f54521b3-3983-4c5c-9843-23a1467e22fe" width="57%">
