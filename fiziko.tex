@@ -32,7 +32,7 @@ https://github.com/jemmybutton/fiziko
 \end{centering}
 
 \section{Introduction}
-This \METAPOST\ library was initially written to automate some elements of black and white illustrations for a physics textbook. First and foremost it provides functions to draw things like lines of variable width, shaded spheres and tubes of different kinds, which can be used to produce images of a variety of objects. The library also contains functions to draw some objects constructed from these primitives.
+This \METAPOST\ library was initially written to automate some elements of black and white illustrations for a physics textbook. It provides functions to draw things like lines of variable width, shaded spheres and tubes of different kinds, which can be used to produce images of a variety of objects. The library also contains functions to draw some objects constructed from these primitives.
 
 \section{Usage}
 Simply include this in the beginning of your \METAPOST\ document:
@@ -1007,5 +1007,40 @@ Line 3 describe initial setup. Line 4 is problem's solution. Lines 8--11 set all
     draw knotFromStrands (primeThree) shifted (8cm, 0);
 \end{mplibcode}
 
+\subsection{Procedurally generated initial}
+
+\begin{lstlisting}
+    input vinjeto.mp;
+    picture letterImage, ornamentImage;
+    letterImage := glyph "A" of "ec-lmr10" scaled 0.07;
+    letterImage := letterImage 
+    	shifted -1/2[urcorner(letterImage), llcorner(letterImage)] 
+    	shifted (-1/2mm, 1/2mm);
+    ornamentImage := image(
+        for i within letterImage:
+            draw pathpart i withcolor (1, 1, 0);
+        endfor;
+        draw unitsquare shifted (-1/2, -1/2) scaled 3cm withcolor (0, 0, 0);
+        );
+    draw letterImage;
+    draw ornament(ornamentImage, 1, 0, 3, 2, 2);
+\end{lstlisting}
+
+\begin{mplibcode}
+    input vinjeto.mp;
+    picture letterImage, ornamentImage;
+    letterImage := glyph "A" of "ec-lmr10" scaled 0.07;
+    letterImage := letterImage 
+    	shifted -1/2[urcorner(letterImage), llcorner(letterImage)] 
+    	shifted (-1/2mm, 1/2mm);
+    ornamentImage := image(
+        for i within letterImage:
+            draw pathpart i withcolor (1, 1, 0);
+        endfor;
+        draw unitsquare shifted (-1/2, -1/2) scaled 3cm withcolor (0, 0, 0);
+        );
+    draw letterImage;
+    draw ornament(ornamentImage, 1, 0, 3, 2, 2);
+\end{mplibcode}
 
 \end{document}
