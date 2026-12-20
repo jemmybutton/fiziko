@@ -92,6 +92,22 @@ enddef;
 % Functions used for ornament generation
 %
 
+vardef makeLeafSide (expr p, sideSign, n) = 
+	save newPath, nextVector, t;
+	path newPath;
+	pair nextVector;
+	numeric t[];
+	newPath := point 0 of p;
+	t1 := 0;
+	for i := arclength(p)/5 step arclength(p)/5 until arclength(p):
+		t2 := arctime i of p;
+		nextVector := ((point t2 of p) - (point t1 of p)) rotated (sideSign*20*n*((i/arclength(p))**(2/3)));
+		newPath := newPath -- (point length(newPath) of newPath) + nextVector;
+		t1 := t2;
+	endfor;
+	point 0 of newPath for i := 1 step 1 until length(newPath): .. (point i of newPath) endfor
+enddef;
+
 vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlipped, makeWholePic) =
 	save brPath, p;
 	path brPath, p[];
@@ -100,8 +116,8 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 		picture brPic;
 	fi;
 	if (str @# = "leafA") or (str @# = "leafB"):
-		save brScale, t, sideSign;
-		numeric brScale, t[], sideSign;
+		save brScale, t, c, sideSign;
+		numeric brScale, t[], c[], sideSign;
 		brScale := brMaxSize@# - scaleNumber*brsResolution;
 		if brFlipped:
 			sideSign := -1;
@@ -113,29 +129,42 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
 		if (t1 <= t0) and (arclength(p1) >= brScale):
-			t2 := arctime brScale*4/5 of p1;
-			if str @# = "leafA":
-				p2 := offsetPath(subpath (0, t1) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
-				p3 := offsetPath(subpath (0, t2) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
+			if (branchFlipped[meristemParentBranch[currentMeristemNumber]] = brFlipped):
+				t2 := arctime brScale*2/5 of p1;
 			else:
-				p2 := offsetPath(subpath (0, t1) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*3/5));
-				p3 := offsetPath(subpath (0, t2) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/5));
+				t2 := arctime brScale*2/5 of p1;
 			fi;
-			brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-110*sideSign))}..reverse(p3)--cycle);
-			if (countIntersections(brPath, branchOutline[meristemParentBranch[currentMeristemNumber]], 3, false)) = 2:
+			if str @# = "leafA":
+				p2 := makeLeafSide(subpath (0, t1) of p1, sideSign, 7/3);
+			else:
+				p2 := makeLeafSide(subpath (0, t1) of p1, sideSign, 2);
+			fi;
+			if (countIntersections(p2, branchOutline[meristemParentBranch[currentMeristemNumber]], 2, false)) = 1:
+				if str @# = "leafA":
+					p3 := makeLeafSide(subpath (0, t2) of p1, sideSign, 2/3);
+				else:
+					p3 := makeLeafSide(subpath (0, t2) of p1, sideSign, 1/2);
+				fi;
+				brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-120*sideSign))}..reverse(p3)--cycle);
+				if (countIntersections(brPath, branchOutline[meristemParentBranch[currentMeristemNumber]], 3, false)) <> 2:
+					brPath := (0, 0);
+				fi;
+			else:
+				brPath := (0, 0);
+			fi;
+			if length(brPath) = 0:
+				brPath := (0, 0);
+				if (makeWholePic):
+					brPic := image(
+						draw brPath;
+					);
+				fi;
+			else:
 				if (makeWholePic):
 					brPic := image(
 						draw brPath;
 						draw p2;
 						draw p3;
-						draw p1;
-					);
-				fi;
-			else:
-				brPath := (0, 0);
-				if (makeWholePic):
-					brPic := image(
-						draw brPath;
 					);
 				fi;
 			fi; 
@@ -562,10 +591,10 @@ path branchTemplate.curlB, branchMeristem.curlB[];
 numeric branchMeristemOrientation.curlB[],branchMeristemSegment.curlB[], branchMeristemCount.curlB, branchMaxSize.curlB;
 branchTemplate.curlB := ((1/2,0) for a := 60 step 30 until 600: .. (cosd(a), sind(a)) scaled 1/2(1-a/540) endfor) shifted (-1/2, 0);
 branchTemplate.curlB := branchTemplate.curlB rotated 0;
-branchMeristem.curlB0 := subpath (1/8, length(branchTemplate.curlB)/2) of branchTemplate.curlB;
+branchMeristem.curlB0 := subpath (1/8, length(branchTemplate.curlB)/3) of branchTemplate.curlB;
 branchMeristemOrientation.curlB0 := 1;
 branchMeristemSegment.curlB0 := 1;
-branchMeristem.curlB1 := subpath (length(branchTemplate.curlB)/2, length(branchTemplate.curlB) - 9) of branchTemplate.curlB;
+branchMeristem.curlB1 := subpath (length(branchTemplate.curlB)/3, length(branchTemplate.curlB) - 9) of branchTemplate.curlB;
 branchMeristemOrientation.curlB1 := 1;
 branchMeristemSegment.curlB1 := 2;
 branchMeristem.curlB2 := reverse(subpath (1/4, length(branchTemplate.curlB) - 11) of branchTemplate.curlB);
@@ -578,14 +607,14 @@ branchMaxSize.curlB := 2cm;
 path branchTemplate.leafA;
 numeric branchMeristemCount.leafA, branchMinSize.leafA, branchMaxSize.leafA;
 branchMeristemCount.leafA := 0;
-branchMinSize.leafA := 2mm;
-branchMaxSize.leafA := 5mm;
+branchMinSize.leafA := 5/2mm;
+branchMaxSize.leafA := 6mm;
 
 path branchTemplate.leafB;
 numeric branchMeristemCount.leafB, branchMinSize.leafB, branchMaxSize.leafB;
 branchMeristemCount.leafB := 0;
-branchMinSize.leafB := 2mm;
-branchMaxSize.leafB := 5mm;
+branchMinSize.leafB := 5/2mm;
+branchMaxSize.leafB := 6mm;
 
 path branchTemplate.berryA;
 numeric branchMeristemCount.berryA, branchMinSize.berryA, branchMaxSize.berryA;
@@ -646,8 +675,7 @@ vardef branchPic(expr brNumber) =
 					q1 := pp2 {dir(a3)} .. pp3;
 					pp0 := q1 intersectiontimes p1;
 					q1 := subpath (0, xpart(pp0)) of q1;
-					q1 := pathSubdivide (q1, 8);
-					if (length(q1) > shadingDensity/2):
+					if (arclength(q1) > shadingDensity/2):
 						if known pp5:
 							pp4 := pp5;
 						else:
@@ -675,6 +703,7 @@ vardef branchPic(expr brNumber) =
 						w2 := abs(pp4-pp5);
 						w2 := w2 * sind(a6);
 						draw brush(q1)(maxShadingStrokeWidth*(3/2-offsetPathLength)* orderFade(offsetPathLength[w1,w2],j));
+						%draw q1 withpen thinpen;
 					fi;
 				endfor;
 			);
@@ -778,7 +807,7 @@ string branchType[], meristemType[], meristemOrder[];
 numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[], branchParent[], branchParentMeristem[];
 boolean branchActive[], branchFlipped[];
 
-vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, symMode, branchIterations, leafIterations, berryIterations) =
+vardef ornament(expr seedPicture, ornScaleFactor, symMode, branchIterations, leafIterations, berryIterations) =
 save branchNumber, meristemNumber, symmetryMode;
 save ornamentScaleFactor, ornamentImage;
 save mrResolution, olThickness, brsResolution, brMinSize, brMaxSize, meristemBuds;

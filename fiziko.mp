@@ -393,6 +393,26 @@ vardef pathSubdivide (expr p, n) =
 enddef;
 
 %
+% Some paths need cleanup
+%
+
+vardef simplifyPath (expr p) =
+	save newPath, q;
+	path newPath;
+	pair q[];
+	newPath := point 0 of p;
+	for i := 1 step 1 until length(p):
+		q0 := postcontrol (i - 1) of p;
+		q1 := precontrol i of p;
+		q2 := point i of p;
+		if q2 <> (point length(newPath) of newPath):
+			newPath := newPath .. controls q0 and q1 .. q2;
+		fi;
+	endfor;
+	newPath
+enddef;
+
+%
 % This macro creates a template offset path to a straight line, so we can correct angles
 % It might appear as if we need to calculate derivative of the function somehow, instead of mocking it
 % but this function might be anything, function of coordinates of distance to some point etc.,
