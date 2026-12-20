@@ -32,7 +32,7 @@ https://github.com/jemmybutton/fiziko
 \end{centering}
 
 \section{Introduction}
-This \METAPOST\ library was initially written to automate some elements of black and white illustrations for a physics textbook. It provides functions to draw things like lines of variable width, shaded spheres and tubes of different kinds, which can be used to produce images of a variety of objects. The library also contains functions to draw some objects constructed from these primitives.
+This \METAPOST\ library was initially written to automate some elements of black and white illustrations for a physics textbook. It provides functions to draw things like lines of variable width, shaded spheres and tubes of different kinds, which can be used to produce images of a variety of objects. The library also contains functions to draw various objects constructed from these primitives.
 
 \section{Usage}
 Simply include this in the beginning of your \METAPOST\ document:
@@ -42,7 +42,7 @@ input fiziko.mp
 \end{lstlisting}
 
 \section{Global variables}
-A few global variables control different aspects of the behavior of the provided macros. Not all possible values are meaningful and some will definitely result in ugly pictures or errors.
+A few global variables control the behavior of the provided macros. Not all possible values are meaningful and some will definitely result in less than pretty images or errors.
 
 \subsection{minStrokeWidth}
 This variable controls minimal thickness of lines that are used for shading. Below this value lines are not getting thinner, but become dashed instead, maintaining roughly the same amount of ink per unit length as a thinner line would take. Default value is one third of a point. There are several things that depend on this value, so it's convenient to change it using a macro:
@@ -80,7 +80,7 @@ invertedLight := false;
 Currently, algorithms are quite stupid and will produce decent results only in certain simple circumstances.
 
 \subsection{offsetPath (\emph{path})(\emph{offset function})}
-This macro returns offset path (of type \texttt{path}) to a current path with a distance from the original path controlled by some arbitrary function; typically, it is a function of path length, set as either \texttt{offsetPathTime} or \texttt{offsetPathLength}. Former is simply \texttt{time} on current path and changes from 0 to \texttt{length(path)}, and latter changes from 0 to 1 over the path \texttt{arctime} (as a function of \texttt{arclength}).
+This macro returns offset path (of type \texttt{path}) to a current path with a distance from the original path controlled by some arbitrary function; typically, it is a function of path length, set as either \texttt{offsetPathTime} or \texttt{offsetPathLength}. The former is simply \texttt{time} on current path and changes from 0 to \texttt{length(path)}, and latter changes from 0 to 1 over the path \texttt{arctime} (as a function of \texttt{arclength}).
 
 \begin{lstlisting}
     path p, q;
@@ -99,7 +99,7 @@ This macro returns offset path (of type \texttt{path}) to a current path with a 
 \end{mplibcode}
 
 \subsection{brush (\emph{path})(\emph{offset function})}
-This macro returns a \texttt{picture} of a line of variable width along given path, which is  controlled by some arbitrary function, analogous to \texttt{offsetPath}. If line is getting thinner than \texttt{minStrokeWith}, it is drawn dashed.
+This macro returns a \texttt{picture} of a line of variable width along given path, which is  controlled by some arbitrary function, analogous to \texttt{offsetPath}. If line is getting thinner than \texttt{minStrokeWidth}, it is drawn dashed.
 
 \begin{lstlisting}
     path p;
@@ -159,7 +159,7 @@ This macro returns a \texttt{picture} of a sphere with specified diameter shaded
 \end{mplibcode}
 
 \subsection{sphereLat (\emph{diameter, angle})}
-This macro returns a \texttt{picture} of a shaded sphere with specified diameter. Unlike \texttt{sphere.c} macro, this one draws latitudinal strokes around axis rotated at specified \texttt{angle}.
+This macro returns a \texttt{picture} of a shaded sphere with specified diameter. Unlike \texttt{sphere.c}, this one draws latitudinal strokes around axis rotated at specified \texttt{angle}.
 
 \begin{lstlisting}
     for i := 1 step 1 until 6:
@@ -176,7 +176,7 @@ This macro returns a \texttt{picture} of a shaded sphere with specified diameter
 \end{mplibcode}
 
 \subsection{tube.l (\emph{path})(\emph{offset function})}
-This macro returns a \texttt{picture} of a shaded ``tube'' of a variable width along a given path, which is  controlled by some arbitrary function, analogous to \texttt{offsetPath}. ``Tube'' drawn by this macro is shaded be longitudal strokes. Once tube is generated, you can call \texttt{tubeOutline} path global variable, if you need one.
+This macro returns a \texttt{picture} of a shaded ``tube'' of a variable width along a given path, which is  controlled by some arbitrary function, analogous to \texttt{offsetPath}. ``Tube'' drawn by this macro is shaded with longitudal strokes. Once tube is generated, you can call \texttt{tubeOutline} path global variable, if you need one.
 
 \begin{lstlisting}
     path p;
@@ -191,7 +191,7 @@ This macro returns a \texttt{picture} of a shaded ``tube'' of a variable width a
 \end{mplibcode}
 
 \subsection{tube.t (\emph{path})(\emph{offset function})}
-This macro returns a \texttt{picture} of a shaded ``tube'' of variable width along given path, which is  controlled by some arbitrary function, analogous to \texttt{offsetPath}. ``Tube'' drawn by this macro is shaded be transverse strokes. Once tube is generated, you can call \texttt{tubeOutline} path global variable, if you need one.
+This macro returns a \texttt{picture} of a shaded ``tube'' of variable width along given path, which is  controlled by some arbitrary function, analogous to \texttt{offsetPath}. ``Tube'' drawn by this macro is shaded with transverse strokes. Once tube is generated, you can call \texttt{tubeOutline} path global variable, if you need one.
 
 \begin{lstlisting}
     path p;
@@ -336,7 +336,7 @@ This macro returns a \texttt{picture} of a weight of a specific \texttt{height} 
 \end{mplibcode}
 
 \subsection{weight.h (\emph{height})}
-This macro returns a \texttt{picture} of a weight of a specific \texttt{height} that is is hanging from the point \texttt{(0, 0)}.
+This macro returns a \texttt{picture} of a weight of a specific \texttt{height} that is hanging from the point \texttt{(0, 0)}.
 
 \begin{lstlisting}
     for i := 1 step 1 until 6:
@@ -444,7 +444,7 @@ Returns a \texttt{picture} of a wood texture at a given \texttt{angle} fitted in
 
 \subsection{woodenSurface (\emph{path})}
 
-Returns a \texttt{picture} similar to that of a solid surface on the right side of a given \texttt{path}, but with wood texture .
+Returns a \texttt{picture} similar to that of a solid surface on the right side of a given \texttt{path}, but with wood texture.
 
 \begin{lstlisting}
     path p;
@@ -464,14 +464,14 @@ This macro returns a \texttt{picture} of the globe of specified \texttt{radius} 
 \begin{lstlisting}
     for i := 1 step 1 until 6:
         draw globe(i*1/4cm, i*60, -90 + i*30)
-         shifted (1/2cm*(i*(i+1))/2, 0);
+            shifted (1/2cm*(i*(i+1))/2, 0);
     endfor;
 \end{lstlisting}
 
 \begin{mplibcode}
     for i := 1 step 1 until 6:
         draw globe(i*1/4cm, i*60, -90 + i*30)
-         shifted (1/2cm*(i*(i+1))/2, 0);
+            shifted (1/2cm*(i*(i+1))/2, 0);
     endfor;
 \end{mplibcode}
 
@@ -522,7 +522,7 @@ This macro returns a picture of a knot with a given \texttt{knotName}.
 \end{mplibcode}
 
 \subsection{Other 3D contraptions}
-Some macros can be used to shade 3D polygons. Currently only flat surfaces re supported
+Some macros can be used to shade 3D polygons. Currently only flat surfaces are supported.
 
 \subsubsection{flatSurface\emph{\#@}(\emph{surface outline path, normal vector, hatch angle})}
 This macro returns a \texttt{picture} of a flat surface with the specified \texttt{surface outline path} with the given \texttt{normal vector}, illuminated from the direction determined by \texttt{lightDirection} and with hatches aligned at the andle \texttt{hatch angle}. If \texttt{\#@} is \texttt{".hatches"} then the surface is shaded with hatches, if it's \texttt{".stipples"}, then the surface is shaded with stipples.
@@ -605,9 +605,9 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
 
 \texttt{scale factor} scales the ornament's details. 
 
-\texttt{symmetry mode} determines whether symmetrical branches are added. 0 — no symmetricat branches are added, 1 — branches rotated 180 degrees around the origin are added. For the latter to work properly the \texttt{seed picture} should also be rotationally symmetrical with respect to the origin.
+\texttt{symmetry mode} determines whether symmetrical branches are added. 0 — no symmetrical branches are added, 1 — branches rotated 180 degrees around the origin are added. For the latter to work properly the \texttt{seed picture} should also be rotationally symmetrical with respect to the origin.
 
-\texttt{N vine iterations}, \texttt{N leaf iterations}, and \texttt{N berry iterations} determine how many iterations of vines, leaves and berries are produced. Vines can grow new vines on them, so \texttt{N vine iterations} determines the number of vine generations. And for leaves and berries it roughly determines the numbers thereof which the algoritghm tries to fit.
+\texttt{N vine iterations}, \texttt{N leaf iterations}, and \texttt{N berry iterations} determine how many iterations of vines, leaves and berries are produced. Vines can grow new vines on them, so \texttt{N vine iterations} determines the number of vine generations. And for leaves and berries it roughly determines the numbers thereof which the algorithm tries to fit.
 
 \begin{lstlisting}
     input vinjeto.mp;
@@ -615,12 +615,12 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     ornamentSeedImage := image(
         draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
         draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
-     );
+        );
     draw ornament(ornamentSeedImage, 1, 0, 3, 2, 0);
     ornamentSeedImage := image(
         draw fullcircle scaled 1cm withcolor (1, 1, 0);
         draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
-     );
+        );
     draw ornament(ornamentSeedImage, 1.5, 1, 3, 2, 1) shifted (4cm, 0);	
 \end{lstlisting}
 
@@ -630,23 +630,23 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     ornamentSeedImage := image(
         draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
         draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
-     );
+        );
     draw ornament(ornamentSeedImage, 1, 0, 3, 2, 0);
     ornamentSeedImage := image(
         draw fullcircle scaled 1cm withcolor (1, 1, 0);
         draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
-     );
+        );
     draw ornament(ornamentSeedImage, 1.5, 1, 3, 2, 1) shifted (4cm, 0);	
 \end{mplibcode}
 
 \section{Auxiliary macros}
-Some macros that not related to physical problems at all are listed below.
+Some macros that are not related to physical problems at all are listed below.
 
 \subsection{\emph{picture} maskedWith \emph{path}}
 This macro masks a part of a \texttt{picture} with closed \texttt{path}. In fact this is inversion of \METAPOST's built-in \texttt{clip} but, in contrast to the latter, it does not modify original image. Note that it requires that counter-clockwise \texttt{path} to work properly.
 
 \subsection{\emph{path} firstIntersectionTimes \emph{path}}
-This macro is similar to \METAPOST's \texttt{intersectiontimes} but it returns intersection times with smallest time on first path.
+This macro is similar to \METAPOST's \texttt{intersectiontimes} but it returns intersection times with the smallest time on the first path. At the moment it's not perfect and on rare occasions it still misses the first intersection.
 
 \subsection{pathSubdivide \emph{path, n}}
 This macro returns original \texttt{path} with \texttt{n}-times more points.
@@ -683,7 +683,7 @@ This macro marks an angle \texttt{aob} (counter-clockwise) with some \texttt{tex
 \section{Some examples}
 
 \subsection{Gregory-Maksutov type telescope}
-Lines 3--11 define parameters of lenses and mirrors\footnote{Taken from here http://www.google.ru/patents/US2701983}. Lines 12--16 generate lenses. On line 20 shape of prism is defined. Line 22 cuts part of the rear mirror. Line 26 describes mirror part of the front lens. On lines 31--33 all the glass parts are drawn. On lines 34--36 all the mirror ones. On lines 39--44 rays are traced through all system in order specified in loop on line 41. Lines 49--56 are about the telescope frame.
+Lines 3--11 define parameters of lenses and mirrors\footnote{Taken from https://patents.google.com/patent/US2701983}. Lines 12--16 generate lenses. On line 20 shape of prism is defined. Line 22 cuts part of the rear mirror. Line 26 describes mirror part of the front lens. On lines 31--33 all the glass parts are drawn. On lines 34--36 all the mirror ones. On lines 39--44 rays are traced through all system in order specified in loop on line 41. Lines 49--56 are about the telescope frame.
 \begin{lstlisting}
     path p[], q[], axis[], f[]; pair o;
     u := 6mm;
@@ -803,7 +803,7 @@ Lines 3--11 define parameters of lenses and mirrors\footnote{Taken from here htt
 \end{mplibcode}
 
 \subsection{L'H\^{o}pital's Pulley Problem}
-Line 3 describe initial setup. Line 4 is problem's solution. Lines 8--11 set all the points where they belong. Lines 12--16 are needed to decide where to put the pulley.
+Line 3 describes the initial setup. Line 4 is problem's solution. Lines 8--11 set all the points where they belong. Lines 12--16 are needed to decide where to put the pulley.
 
 \begin{lstlisting}
     pair p[], o[];
@@ -1023,7 +1023,7 @@ Line 3 describe initial setup. Line 4 is problem's solution. Lines 8--11 set all
         draw unitsquare shifted (-1/2, -1/2) scaled 3cm withcolor (0, 0, 0);
         );
     draw letterImage;
-    draw ornament(ornamentImage, 1, 0, 3, 2, 2);
+    draw ornament(ornamentImage, 1.1, 0, 3, 2, 2);
 \end{lstlisting}
 
 \begin{mplibcode}
@@ -1040,7 +1040,7 @@ Line 3 describe initial setup. Line 4 is problem's solution. Lines 8--11 set all
         draw unitsquare shifted (-1/2, -1/2) scaled 3cm withcolor (0, 0, 0);
         );
     draw letterImage;
-    draw ornament(ornamentImage, 1, 0, 3, 2, 2);
+    draw ornament(ornamentImage, 1.1, 0, 3, 2, 2);
 \end{mplibcode}
 
 \end{document}
