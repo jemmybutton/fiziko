@@ -592,8 +592,8 @@ enddef;
 
 vardef thinBrushGenerate@#(expr p, q, i) =
 begingroup
-    save w, brushPath, bt, t, h, minLength, minWidth, dashPatternImage;
-    numeric w[], t[];
+    save w, brushPath, bt, t, h, minLength, minWidth, dashPatternImage, l;
+    numeric w[], t[], l;
     path brushPath[], bt;
     picture dashPatternImage;
     if (str @# = "") or (str @# = "hatches"):
@@ -622,13 +622,14 @@ begingroup
             thinBrushGenerate@#(brushPath1, subpath (0, t) of q, i + 1);
             thinBrushGenerate@#(brushPath2, subpath (t, length(q)) of q, i + 1);
         else:
+			l := arclength(p);
             if (str @# = "") or (str @# = "hatches"):
                 if (w2 > minStrokeWidth):
                     w2 := minStrokeWidth;
                 fi;
-                if (w2 >= minWidth) and (arclength(p) > 0):
-                    if (w2 < minStrokeWidth) and (arclength(p) > minLength):
-                        draw p withpen thinpen dashed thinBrushPattern(w2, arclength(p));
+                if (w2 >= minWidth) and (l > 0):
+                    if (w2 < minStrokeWidth) and (l > minLength):
+                        draw p withpen thinpen dashed thinBrushPattern(w2, l);
                     else:
                         draw p withpen thinpen;
                     fi;
@@ -640,21 +641,21 @@ begingroup
                     stippleSizeVar := stippleSize;
                     save stippleSize;
                     w2 := 1/3w2;
-                    if (w2 >= minWidth) and (arclength(p) > 0):
+                    if (w2 >= minWidth) and (l > 0):
                         stippleSize := stippleSizeVar * (0.9 + uniformdeviate(0.3));
-                        dashPatternImage := stipplesBrushPattern(w2, arclength(p));
+                        dashPatternImage := stipplesBrushPattern(w2, l);
                         if urcorner(dashPatternImage) <> (0,0):
                             brushPath1 := offsetPathGenerate (p, (q yscaled 0) shifted (0, 1/3stippleShadingDensity), 0);
                             draw brushPath1 withpen (pencircle scaled stippleSize) dashed dashPatternImage;
                         fi;
                         stippleSize := stippleSizeVar * (0.9 + uniformdeviate(0.3));
-                        dashPatternImage := stipplesBrushPattern(w2, arclength(p));
+                        dashPatternImage := stipplesBrushPattern(w2, l);
                         if urcorner(dashPatternImage) <> (0,0):
                             brushPath2 := offsetPathGenerate (p, (q yscaled 0) shifted (0, -1/3stippleShadingDensity), 0);
                             draw brushPath2 withpen (pencircle scaled stippleSize) dashed dashPatternImage;
                         fi;
                         stippleSize := stippleSizeVar * (0.9 + uniformdeviate(0.3));
-                        dashPatternImage := stipplesBrushPattern(w2, arclength(p));
+                        dashPatternImage := stipplesBrushPattern(w2, l);
                         if urcorner(dashPatternImage) <> (0,0):
                             draw p withpen (pencircle scaled stippleSize) dashed dashPatternImage;
                         fi;
@@ -884,12 +885,13 @@ begingroup
         tubeAngle := angleRad(direction 1/2[pos, t3] of d);
         pathAngle := angleRad(direction 1/2 of interpath (1/2, spth, lpth));
         pos := t3;
-        l1 := round(arclength(lpth)/(shadingDensity/scorr));
+        l0 := arclength(lpth);
+        l1 := round(l0/(shadingDensity/scorr));
         if (l1 < 1): l1 := 1; fi;
-        l2 := arclength(lpth)/(l1*(shadingDensity/scorr));
+        l2 := l0/(l1*(shadingDensity/scorr));
         for i := 0 upto l1 - 1:
             j := j + 1;
-            k := i*(arclength(lpth)/l1);
+            k := i*(l0/l1);
             currentPath := point (arctime k of lpth) of spth -- point (arctime k of lpth) of lpth;
             currentPath := offsetPathSubdivide(currentPath);
             brushGenerate (
@@ -2177,7 +2179,7 @@ vardef flatSurface@#(expr surfPath, normalVector, hatchAngle) =
             aHatch := (point xpart(aHatch firstIntersectionTimes p) of aHatch) --
                 (point xpart(reverse(aHatch) firstIntersectionTimes p) of reverse(aHatch));
             hatchLength := arclength(aHatch);
-            if arclength(aHatch) > 0:
+            if hatchLength > 0:
                 aHatch := aHatch rotated hatchAngle;
                 aHatch := pathSubdivide(aHatch,3+round(uniformdeviate(2)));
                 if (str @# = "") or (str @# = "hatches"):
