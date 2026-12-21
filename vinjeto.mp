@@ -130,19 +130,20 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
 		if (t1 < t0):
-			t2 := arctime brScale*2/5 of p1;
+			p5 := subpath (0, t1) of p1;
 			if str @# = "leafA":
-				p2 := makeLeafSide(subpath (0, t1) of p1, sideSign, 7/3, brScale);
+				p2 := makeLeafSide(p5, sideSign, 8/3, brScale);
 			else:
-				p2 := makeLeafSide(subpath (0, t1) of p1, sideSign, 2, brScale);
+				p2 := makeLeafSide(p5, sideSign, 9/4, brScale);
 			fi;
 			if (countIntersections(p2, branchOutline[meristemParentBranch[currentMeristemNumber]], 2, false)) = 1:
 				if str @# = "leafA":
-					p3 := makeLeafSide(subpath (0, t2) of p1, sideSign, 2/3, brScale*2/5);
+					p3 := makeLeafSide(p5, sideSign, 2/3, brScale);
 				else:
-					p3 := makeLeafSide(subpath (0, t2) of p1, sideSign, 1/2, brScale*2/5);
+					p3 := makeLeafSide(p5, sideSign, 1/2, brScale);
 				fi;
-				brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-120*sideSign))}..reverse(p3)--cycle);
+				p4 := subpath (0, (arctime 2/5brScale of p3)) of p3;
+				brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-120*sideSign))}..reverse(p4)--cycle);
 				if (countIntersections(brPath, branchOutline[meristemParentBranch[currentMeristemNumber]], 3, false)) <> 2:
 					brPath := (0, 0);
 				fi;
@@ -615,7 +616,7 @@ vardef branchPic(expr brNumber) =
     image(
         if (brType = "curlA") or (brType = "curlB"):
             p0 := branchPath[brNumber];
-            p1 := ((fullcircle shifted (1/2, 0)) scaled 2/3pt) scaled ornamentScaleFactor;
+            p1 := ((fullcircle shifted (1/2, 0)) scaled 3/4pt) scaled ornamentScaleFactor;
             if branchFlipped[brNumber]:
                 p1 := p1 rotated 180;
             fi;
@@ -631,42 +632,54 @@ vardef branchPic(expr brNumber) =
 				j := j + 1;
 				p[j] := pathpart i;
 			endfor;
-            draw brush(p2)(minStrokeWidth*(3/2-1/2offsetPathLength));
 			a1 := angle(direction 0 of p2);
 			j := 0;
 			a1 := 0;
 			save leafInitialAngle, shadingPic;
 			leafInitialAngle := 30;
 			picture shadingPic;
-			shadingPic := image( % it's a mess, clean up later
-				for i := 0 step (shadingDensity/3)/sind(leafInitialAngle) until arclength(p2):
-					j := j + 1;
-					t1 := arctime i of p2;
-					a0 := angle(direction t1 of p2);
-					a1 := a0;% a1 * ((j-1)/j) + a0*(1/j);
-					if (branchFlipped[brNumber]):
-						a2 := a1 + 70;
-						a3 := a1 + leafInitialAngle;
-					else:
-						a2 := a1 - 70;
-						a3 := a1 - leafInitialAngle;
-					fi;
-					pp1 := point t1 of p2;
-					pp2 := pp1 shifted (dir(a2)*1/100pt);
-					pp3 := pp1 shifted (dir(a2)*(arclength(p2)/3));
-					q1 := pp2 {dir(a3)} .. pp3;
-					pp0 := q1 intersectiontimes p1;
-					a5 := angle(direction xpart(pp0) of q1);
-					q1 := subpath (0, xpart(pp0)) of q1;
-					q1 := ((point 0 of q1) shifted (dir(a3 + 180)*shadingDensity)) .. q1;
-					if (i > 0):
-						a4 := angle(direction ypart(pp0) of p1) + 180;
-						w1 := abs((point 0 of q1) - (point 0 of q2))*abs(sind(a0-a3))/shadingDensity;
-						w2 := abs((point length(q1) of q1) - (point length(q2) of q2))*abs(sind(a4-a5))/shadingDensity;
-						draw brush(q1)(orderFade(offsetPathLength[w1,w2], j)*minStrokeWidth);
-					fi;
-					q2 := q1;
-				endfor;
+ 			shadingPic := image( % it's a mess, clean up later
+				if transverseLeafShading:
+					for i := 0 step (shadingDensity/3)/sind(leafInitialAngle) until arclength(p2):
+						j := j + 1;
+						t1 := arctime i of p2;
+						a0 := angle(direction t1 of p2);
+						a1 := a0;% a1 * ((j-1)/j) + a0*(1/j);
+						if (branchFlipped[brNumber]):
+							a2 := a1 + 70;
+							a3 := a1 + leafInitialAngle;
+						else:
+							a2 := a1 - 70;
+							a3 := a1 - leafInitialAngle;
+						fi;
+						pp1 := point t1 of p2;
+						pp2 := pp1 shifted (dir(a2)*1/100pt);
+						pp3 := pp1 shifted (dir(a2)*(arclength(p2)/3));
+						q1 := pp2 {dir(a3)} .. pp3;
+						pp0 := q1 intersectiontimes p1;
+						a5 := angle(direction xpart(pp0) of q1);
+						q1 := subpath (0, xpart(pp0)) of q1;
+						q1 := ((point 0 of q1) shifted (dir(a3 + 180)*shadingDensity)) .. q1;
+						if (i > 0):
+							a4 := angle(direction ypart(pp0) of p1) + 180;
+							w1 := abs((point 0 of q1) - (point 0 of q2))*abs(sind(a0-a3))/shadingDensity;
+							w2 := abs((point length(q1) of q1) - (point length(q2) of q2))*abs(sind(a4-a5))/shadingDensity;
+							draw brush(q1)(orderFade(offsetPathLength[w1,w2], j)*minStrokeWidth);
+						fi;
+						q2 := q1;
+					endfor;
+				else:
+					save leafLine;
+					path leafLine[];
+					leafLine0 := point 0 of p2 for j := 1 upto 2: .. (point j of p2) endfor .. {dir(angle(direction 0 of reverse(p2)) + 180)}point 0 of reverse(p2);
+					leafLine1 := point 0 of p2 for j := 1 upto 2: .. (point j of p3) endfor .. {dir(angle(direction 0 of reverse(p2)) + 180 if (branchFlipped[brNumber]): -60 else: +60 fi)}point 0 of reverse(p2);
+					leafLine0 := pathSubdivide(leafLine0, 2);
+					leafLine1 := pathSubdivide(leafLine1, 2);
+					for i := 1 upto 3:
+						leafLine2 := point 0 of leafLine0 for j := 1 upto length(leafLine0): .. (i/4)[point j of leafLine0, point j of leafLine1] endfor .. point length(leafLine0) of leafLine0;
+						draw brush(leafLine2)((3/2-offsetPathLength)*minStrokeWidth*orderFade(2/5abs((point offsetPathTime of leafLine0) - (point offsetPathTime of leafLine1))/shadingDensity, i));
+					endfor;
+				fi;
 			);
 			clip shadingPic to p0;
 			draw shadingPic;
@@ -766,7 +779,9 @@ pair branchOrigin[];
 numeric branchOutlineLLx[], branchOutlineURx[], branchOutlineLLy[], branchOutlineURy[];
 string branchType[], meristemType[], meristemOrder[];
 numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[], branchParent[], branchParentMeristem[];
-boolean branchActive[], branchFlipped[];
+boolean branchActive[], branchFlipped[], transverseLeafShading;
+
+transverseLeafShading := false;
 
 vardef ornament(expr seedPicture, ornScaleFactor, symMode, branchIterations, leafIterations, berryIterations) =
 save branchNumber, meristemNumber, symmetryMode;
