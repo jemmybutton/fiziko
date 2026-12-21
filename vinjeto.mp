@@ -346,23 +346,23 @@ vardef addBud@#(expr mrLocTime, s, w) =
         endfor;
     fi;
     l := length(meristemBuds.@#[currentMeristemNumber]);
-    if l > w + 2:
-        if mrLocTime < w:
+    if l > 2w + 1:
+        if mrLocTime <= 2w:
             meristemBuds.@#[currentMeristemNumber] :=
-                for i := 1 upto w: (s, 0) -- endfor
-                (subpath (w, l) of meristemBuds.@#[currentMeristemNumber]);
-        elseif mrLocTime > l - w:
+                for i := 0 upto 2w: (s, 0) -- endfor
+                (subpath (2w + 1, l) of meristemBuds.@#[currentMeristemNumber]);
+        elseif mrLocTime >= l - 2w:
             meristemBuds.@#[currentMeristemNumber] :=
-                (subpath (0, l - w) of meristemBuds.@#[currentMeristemNumber])
-                for i := 1 upto w: -- (s, 0) endfor;
+                (subpath (0, l - 2w - 1) of meristemBuds.@#[currentMeristemNumber])
+                for i := 0 upto 2w: -- (s, 0) endfor;
         else:
             meristemBuds.@#[currentMeristemNumber] :=
-                (subpath (0, mrLocTime - ((w + 1)/2)) of meristemBuds.@#[currentMeristemNumber])
-                for i := 1 upto w: -- (s, 0) endfor
-                -- (subpath (mrLocTime + ((w + 1)/2), l) of meristemBuds.@#[currentMeristemNumber]);
+                (subpath (0, mrLocTime - w - 1) of meristemBuds.@#[currentMeristemNumber])
+                for i := 0 upto 2w: -- (s, 0) endfor
+                -- (subpath (mrLocTime + w + 1, l) of meristemBuds.@#[currentMeristemNumber]);
         fi;
     else:
-        meristemBuds.@#[currentMeristemNumber] := (s, 0) for i := 1 upto l: -- (s, 0) endfor;
+        meristemBuds.@#[currentMeristemNumber] := (s, 0) for i := 0 upto l - 1: -- (s, 0) endfor;
     fi;
 enddef;
 
@@ -473,7 +473,7 @@ vardef positionBranch@#(expr mrNumber) =
 				brAngle,
 				currentBudTime,
 				brSizeUpperLimit);
-			addBud@#(budTime, brScale, 1);
+			addBud@#(budTime, brScale, 0);
 			if (brScale < brMaxScale):
 				brMaxScale := brScale;
 				brMaxScaleLocTime := budTime;
@@ -488,7 +488,7 @@ vardef positionBranch@#(expr mrNumber) =
         if (brMaxScale <= branchNSizes@#):
 			addBranch@#(makeBranchPath@#(brMaxOrigin, brMaxAngle, brMaxBudTime, brMaxScale, brFlipped, true), true, brMaxOrigin, brMaxAngle, brMaxScale, brFlipped, false);
             forsuffixes bt := scantokens(liveBranchTypesList): % suppress meristem for all types of branches
-				addBud.bt(brMaxScaleLocTime, branchNSizes.bt + 1, 5);
+				addBud.bt(brMaxScaleLocTime, branchNSizes.bt + 1, 2);
             endfor;
             addBranchMeristem@#;
             addSymBranches;
@@ -562,7 +562,6 @@ enddef;
 path branchTemplate.curlA, branchMeristem.curlA[];
 numeric branchMeristemOrientation.curlA[], branchMeristemSegment.curlA[], branchMeristemCount.curlA, branchMaxSize.curlA;
 branchTemplate.curlA := ((1/2,0) for a := 60 step 30 until 360: .. (cosd(a), sind(a)) scaled 1/2(1-a/360) endfor) shifted (-1/2, 0);
-branchTemplate.curlA := branchTemplate.curlA rotated 0;
 branchMeristem.curlA0 := subpath (1/8, length(branchTemplate.curlA) - 4) of branchTemplate.curlA;
 branchMeristemOrientation.curlA0 := 1;
 branchMeristemSegment.curlA0 := 1;
@@ -576,7 +575,6 @@ branchMaxSize.curlA := 2cm;
 path branchTemplate.curlB, branchMeristem.curlB[];
 numeric branchMeristemOrientation.curlB[],branchMeristemSegment.curlB[], branchMeristemCount.curlB, branchMaxSize.curlB;
 branchTemplate.curlB := ((1/2,0) for a := 60 step 30 until 600: .. (cosd(a), sind(a)) scaled 1/2(1-a/540) endfor) shifted (-1/2, 0);
-branchTemplate.curlB := branchTemplate.curlB rotated 0;
 branchMeristem.curlB0 := subpath (1/8, length(branchTemplate.curlB) - 9) of branchTemplate.curlB;
 branchMeristemOrientation.curlB0 := 1;
 branchMeristemSegment.curlB0 := 1;
@@ -601,7 +599,7 @@ branchMaxSize.leafB := 6mm;
 
 path branchTemplate.berryA;
 numeric branchMeristemCount.berryA, branchMinSize.berryA, branchMaxSize.berryA;
-branchTemplate.berryA := fullcircle shifted(-1/2, 0) shifted (-2/10, 4/10);
+branchTemplate.berryA := fullcircle shifted(-1/2, 0) shifted (-3/10, 4/10);
 branchMeristemCount.berryA := 0;
 branchMinSize.berryA := 1mm;
 branchMaxSize.berryA := branchMinSize.berryA + 3branchSizeResolution;
@@ -616,13 +614,6 @@ vardef branchPic(expr brNumber) =
     image(
         if (brType = "curlA") or (brType = "curlB"):
             p0 := branchPath[brNumber];
-            p1 := ((fullcircle shifted (1/2, 0)) scaled 3/4pt) scaled ornamentScaleFactor;
-            if branchFlipped[brNumber]:
-                p1 := p1 rotated 180;
-            fi;
-            p1 := (p1 rotated (angle(direction 0 of reverse(p0)) - 90)) shifted (point 0 of reverse(p0)) ;
-            fill p1;
-            draw p1 withpen normalpen;
             draw p0 withpen normalpen;
         elseif (brType = "leafA") or (brType = "leafB"):
             p0 := branchPath[brNumber];
@@ -754,6 +745,9 @@ string templatedBranchTypesList;
 templatedBranchTypesList := "curlA, curlB, berryA";
 
 numeric k;
+begingroup;
+save p;
+path p[];
 forsuffixes i := scantokens(liveBranchTypesList):
 	if known branchTemplate.i:
 		path branchTemplateFlipped.i;
@@ -766,12 +760,16 @@ forsuffixes i := scantokens(liveBranchTypesList):
 		k := k + 1;
 		if known branchTemplate.i:
 			branchTemplateSizes.i[k] := branchTemplate.i scaled (j-branchSizeResolution);
-			branchTemplateFlippedSizes.i[k] := branchTemplateFlipped.i scaled (j-branchSizeResolution);
+			if (str i = "curlA") or (str i = "curlB"):
+				p1 := ((fullcircle shifted (-1/2, 0)) scaled 2/3pt) rotated (angle(direction 0 of reverse(branchTemplateSizes.i[k])) + 90);
+				branchTemplateSizes.i[k] := branchTemplateSizes.i[k] -- p1 shifted (point 0 of reverse(branchTemplateSizes.i[k]));
+			fi;
+			branchTemplateFlippedSizes.i[k] := branchTemplateSizes.i[k] yscaled -1;
 		fi;
 	endfor;
 	branchNSizes.i := k;
 endfor;
-
+endgroup;
 
 picture branchElements[];
 path branchPath[], branchOutline[], branchOutlineAndBranchItself[], meristemPath[];
