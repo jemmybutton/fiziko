@@ -613,13 +613,13 @@ branchMaxSize.curlB := 2cm;
 path branchTemplate.leafA;
 numeric branchMeristemCount.leafA, branchMinSize.leafA, branchMaxSize.leafA;
 branchMeristemCount.leafA := 0;
-branchMinSize.leafA := 3mm;
+branchMinSize.leafA := 11/4mm;
 branchMaxSize.leafA := 6mm;
 
 path branchTemplate.leafB;
 numeric branchMeristemCount.leafB, branchMinSize.leafB, branchMaxSize.leafB;
 branchMeristemCount.leafB := 0;
-branchMinSize.leafB := 3mm;
+branchMinSize.leafB := 11/4mm;
 branchMaxSize.leafB := 6mm;
 
 path branchTemplate.berryA;
