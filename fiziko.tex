@@ -613,30 +613,30 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     input vinjeto.mp;
     picture ornamentSeedImage;
     ornamentSeedImage := image(
-        draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
-        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
+        draw fullcircle scaled 1/2cm withcolor (1, 1, 0);
+        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1, 1, 3, 2, 0);
+    draw ornament(ornamentSeedImage, 1, 1, 4, 2, 0);
     ornamentSeedImage := image(
-        draw fullcircle scaled 1cm withcolor (1, 1, 0);
-        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
+        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 2/3cm withcolor (1, 1, 0);
+        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1.3, 2, 3, 2, 1) shifted (4cm, 0);	
+    draw ornament(ornamentSeedImage, 1.3, 2, 4, 2, 1) shifted (5cm, 0);	
 \end{lstlisting}
 
 \begin{mplibcode}
     input vinjeto.mp;
     picture ornamentSeedImage;
     ornamentSeedImage := image(
-        draw fullcircle scaled 3/2cm withcolor (1, 1, 0);
-        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
+        draw fullcircle scaled 1/2cm withcolor (1, 1, 0);
+        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1, 1, 3, 2, 0);
+    draw ornament(ornamentSeedImage, 1, 1, 4, 2, 0);
     ornamentSeedImage := image(
-        draw fullcircle scaled 1cm withcolor (1, 1, 0);
-        draw (unitsquare shifted (-1/2,-1/2)) scaled 7/2cm withcolor (0, 0, 0);
+        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 2/3cm withcolor (1, 1, 0);
+        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1.5, 2, 3, 2, 1) shifted (4cm, 0);	
+    draw ornament(ornamentSeedImage, 1.3, 2, 4, 2, 1) shifted (5cm, 0);	
 \end{mplibcode}
 
 \section{Auxiliary macros}

@@ -247,7 +247,7 @@ vardef checkSymIntersections (expr p) =
 				rv := true;
 			fi;
 		elseif symmetryMode = 2:
-			if xpart(urcorner(p)) > -1/2olThickness:
+			if xpart(urcorner(p)) > -1/4olThickness: % since every imprecision exactly doubles here, the threshold is smaller 
 				rv := true;
 			fi;
 		fi;
