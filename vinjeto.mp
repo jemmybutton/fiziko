@@ -34,7 +34,7 @@ fi;
 numeric outlineThickness, meristemResolution, branchSizeResolution;
 
 outlineThickness := 1/3mm;
-meristemResolution := 2outlineThickness;
+meristemResolution := 7/4outlineThickness;
 branchSizeResolution := 1/2outlineThickness;
 
 numeric tileWidth, tileHeight;
@@ -529,35 +529,44 @@ vardef positionBranch@#(expr mrNumber) =
     fi;
 enddef;
 
+numeric sizeSearchStep;
+
+sizeSearchStep := 4;
+
 vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brBudTime, maxSize) =
-    save rv, intersects, candidateBranchPath;
+    save rv, intersects, candidateBranchPath, usedStep;
+    numeric usedStep;
     boolean intersects;
     path candidateBranchPath;
+    if (branchNSizes@# - maxSize) > sizeSearchStep:
+		usedStep := sizeSearchStep;
+    else:
+		usedStep := 1;
+    fi;
 	rv := infinity;
-    for i := maxSize step 2 until branchNSizes@# + 2:
-		if (i <= branchNSizes@#):
+    for i := maxSize step usedStep until branchNSizes@#:
+		candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, brBudTime, i, brFlipped, false);
+		if (length(candidateBranchPath) > 0):
+			intersects := checkIfIntersects(candidateBranchPath, brFlipped);
+		else:
+			intersects := true;
+		fi;
+		if (not intersects): rv := i; fi;		
+		exitif (not intersects);
+    endfor;
+    if (rv > maxSize) and (usedStep > 1):
+		for i := min(max(maxSize, (rv - sizeSearchStep + 1)), branchNSizes@#) upto min(rv - 1, branchNSizes@#):
 			candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, brBudTime, i, brFlipped, false);
 			if (length(candidateBranchPath) > 0):
 				intersects := checkIfIntersects(candidateBranchPath, brFlipped);
 			else:
 				intersects := true;
 			fi;
-			if (not intersects): rv := i; fi;
-		else:
-			rv := i;
-			intersects := true;
-		fi;
-        exitif (not intersects);
-    endfor;
-    if (rv > 1) and (rv < branchNSizes@# + 1):
-		candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, brBudTime, rv - 1, brFlipped, false);
-		if (length(candidateBranchPath) > 0):
-			if (not checkIfIntersects(candidateBranchPath, brFlipped)):
-				rv := rv - 1;
-			fi;
-		fi;
-	fi;
-    rv
+			if (not intersects): rv := i; fi;	
+			exitif (not intersects);
+		endfor;
+    fi;
+	rv
 enddef;
 
 vardef checkIfIntersects(expr brPath, brFlipped) =
@@ -616,7 +625,7 @@ branchMeristemStop.curlA0 := 2;
 branchMeristemOrientation.curlA0 := 1;
 branchMeristemSegment.curlA0 := 1;
 branchMeristemStart.curlA1 := 1/4;
-branchMeristemStop.curlA1 := 8;
+branchMeristemStop.curlA1 := 6;
 branchMeristemOrientation.curlA1 := -1;
 branchMeristemSegment.curlA1 := 1;
 branchMeristemCount.curlA := 2;
@@ -944,7 +953,7 @@ vardef ornament(expr seedPicture, ornScaleFactor, symMode, branchIterations, lea
     save fillsImage;
     picture fillsImage;
     fillsImage := image();
-            
+                
     image(
         for particularPath within seedPicture:
             if filled particularPath:
