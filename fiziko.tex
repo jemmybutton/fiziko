@@ -525,24 +525,50 @@ This macro returns a picture of a knot with a given \texttt{knotName}.
 Some macros can be used to shade 3D polygons. Currently only flat surfaces are supported.
 
 \subsubsection{flatSurface\emph{\#@}(\emph{surface outline path, normal vector, hatch angle})}
-This macro returns a \texttt{picture} of a flat surface with the specified \texttt{surface outline path} with the given \texttt{normal vector}, illuminated from the direction determined by \texttt{lightDirection} and with hatches aligned at the andle \texttt{hatch angle}. If \texttt{\#@} is \texttt{".hatches"} then the surface is shaded with hatches, if it's \texttt{".stipples"}, then the surface is shaded with stipples.
+This macro returns a \texttt{picture} of a flat surface with the specified \texttt{surface outline path} with the given \texttt{normal vector} (X, Y and Z, with Z pointing at the viewer), illuminated from the direction determined by \texttt{lightDirection} and with hatches aligned at the andle \texttt{hatch angle}. If \texttt{\#@} is \texttt{".hatches"} then the surface is shaded with hatches, if it's \texttt{".stipples"}, then the surface is shaded with stipples.
 
 \begin{lstlisting}
     path p[];
-    p1 := unitsquare xscaled 1cm yscaled 2cm;
-    p2 := p1 shifted (1cm, 0);
-    draw flatSurface.hatches(p1, (-1,0,1), 45);
-    draw flatSurface.hatches(p2, (1,0,1), 45);
-    draw p1; draw p2;
+    numeric l;
+    l := 1cm;
+    p1 := dir(150)*l -- dir(90)*l -- dir(30)*l -- (0, 0) --cycle;
+    p2 := p1 rotated 120;
+    p3 := p1 rotated -120;
+    defineLightDirection(-1/6pi, 1/8pi);
+    draw flatSurface.hatches(p1, (0, 1/sqrt(3), sqrt(2)/sqrt(3)), 0);
+    draw flatSurface.hatches(p2, (-1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), 120);
+    draw flatSurface.hatches(p3, (1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), -120);
+    draw p1; draw p2; draw p3;
+    p4 := p1 shifted (3cm, 0);
+    p5 := p2 shifted (3cm, 0);
+    p6 := p3 shifted (3cm, 0);
+    defineLightDirection(1/4pi, 1/6pi);
+    draw flatSurface.stipples(p4, (0, 1/sqrt(3), sqrt(2)/sqrt(3)), 0);
+    draw flatSurface.stipples(p5, (-1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), 120);
+    draw flatSurface.stipples(p6, (1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), -120);
+    draw p4; draw p5; draw p6;
 \end{lstlisting}
 
 \begin{mplibcode}
     path p[];
-    p1 := unitsquare xscaled 1cm yscaled 2cm;
-    p2 := p1 shifted (1cm, 0);
-    draw flatSurface.hatches(p1, (-1,0,1), 45);
-    draw flatSurface.hatches(p2, (1,0,1), 45);
-    draw p1; draw p2;
+    numeric l;
+    l := 1cm;
+    p1 := dir(150)*l -- dir(90)*l -- dir(30)*l -- (0, 0) --cycle;
+    p2 := p1 rotated 120;
+    p3 := p1 rotated -120;
+    defineLightDirection(-1/6pi, 1/8pi);
+    draw flatSurface.hatches(p1, (0, 1/sqrt(3), sqrt(2)/sqrt(3)), 0);
+    draw flatSurface.hatches(p2, (-1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), 120);
+    draw flatSurface.hatches(p3, (1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), -120);
+    draw p1; draw p2; draw p3;
+    p4 := p1 shifted (3cm, 0);
+    p5 := p2 shifted (3cm, 0);
+    p6 := p3 shifted (3cm, 0);
+    defineLightDirection(1/4pi, 1/6pi);
+    draw flatSurface.stipples(p4, (0, 1/sqrt(3), sqrt(2)/sqrt(3)), 0);
+    draw flatSurface.stipples(p5, (-1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), 120);
+    draw flatSurface.stipples(p6, (1/2sqrt(3), -sqrt(3)/2, sqrt(2)/sqrt(3)), -120);
+    draw p4; draw p5; draw p6;
 \end{mplibcode}
 
 \section{Other macros}

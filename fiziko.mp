@@ -592,7 +592,7 @@ enddef;
 
 vardef thinBrushGenerate@#(expr p, q, i) =
 begingroup
-	interim linecap := butt;
+	interim linecap := rounded;
     save w, brushPath, bt, t, h, minLength, minWidth, dashPatternImage, l;
     numeric w[], t[], l;
     path brushPath[], bt;
@@ -693,8 +693,7 @@ enddef;
 vardef thinBrushPattern (expr w, l) =
     save d;
     numeric d[];
-    d0 := w;
-    if d0 > minStrokeWidth: d0 := minStrokeWidth; fi;
+    d0 := min(w, minStrokeWidth);
     % d1 is a result of some arbitrary function of line width
     % we do not use simple linear function because minimal dash length
     % also shouldn't be less than minStrokeWidth.
@@ -706,8 +705,8 @@ vardef thinBrushPattern (expr w, l) =
     d2 := (minStrokeWidth - d0)*(d1/d0);
     d3 := round(l/(d2 + d1));
     d4 := (l/(if (d3 < 1): 1 else: d3 fi))/(d2 + d1);
-    d1 := d1*d4;
-    d2 := d2*d4;
+    d1 := d1*d4 - minStrokeWidth*(1-pi/4); % to compensate for round linecaps d1 should be (1-pi/4 smaller)
+    d2 := d2*d4 + minStrokeWidth*(1-pi/4);
     if (uniformdeviate(2) > 1):
         dashpattern (on d1/2 off d2 on d1/2)
     else:
@@ -2177,8 +2176,9 @@ vardef flatSurface@#(expr surfPath, normalVector, hatchAngle) =
         for i := ypart(llcorner(p)) step (totalHeight/round(totalHeight/lineDensity)) until ypart(urcorner(p)):
             distFromEdge := abs((i - ypart(llcorner(p)))/(ypart(urcorner(p))-ypart(llcorner(p))));
             aHatch := (xpart(llcorner(p)),i) -- (xpart(lrcorner(p)), i);
-            aHatch := (point xpart(aHatch firstIntersectionTimes p) of aHatch) --
-                (point xpart(reverse(aHatch) firstIntersectionTimes p) of reverse(aHatch));
+            aHatch := pathSubdivide(aHatch, 4);
+            aHatch := (point xpart(aHatch intersectiontimes p) of aHatch) --
+                (point xpart(reverse(aHatch) intersectiontimes reverse(p)) of reverse(aHatch));
             hatchLength := arclength(aHatch);
             if hatchLength > 0:
                 aHatch := aHatch rotated hatchAngle;
@@ -2186,15 +2186,15 @@ vardef flatSurface@#(expr surfPath, normalVector, hatchAngle) =
                 if (str @# = "") or (str @# = "hatches"):
                     draw brush(aHatch)(
                         (2minStrokeWidth*(1/15+surfLight))*
-                        (1-6/7sqrt(
+                        (1-3/5sqrt(
                                 sin(offsetPathLength*pi)*(hatchLength/totalWidth)*
                                 sin(distFromEdge*pi)
                                 ))
                         );
                 elseif (str @# = "stipples"):
                     draw thinBrush.stipples(aHatch)(
-                        (stippleSize*(1/15+surfLight))*
-                        (1-5/6sqrt(
+                        (3/2stippleSize*(1/15+surfLight))*
+                        (1-3/4sqrt(
                                 sin(offsetPathLength*pi)*(hatchLength/totalWidth)*
                                 sin(distFromEdge*pi)
                                 ))
