@@ -342,6 +342,7 @@ vardef addBranchMeristem@# =
 enddef;
 
 vardef addSymBranches =
+	save currentMeristemNumber; % this prevents sym branches to share the same parent
     if symmetryMode = 1:
         addBranch.scantokens(branchType[branchNumber])(
             branchElements[branchNumber] rotated 180,
@@ -799,8 +800,11 @@ save pathToMakeBranch, numberOfParts, minSize, t;
                 pathToMakeBranch1 := simplifyPath(pathToMakeBranch1);
                 pathToMakeBranch2 := subpath (t, length(pathToMakeBranch2)) of pathToMakeBranch2;
                 addBranch.generic(pathToMakeBranch1, redpart(colorpart particularPath) = 1, (0, 0), 0, 1, false, false);
-                if (greenpart(colorpart particularPath) = 1):
-                    addMeristem (pathToMakeBranch1, 1, 1, branchNumber, false);
+                if (greenpart(colorpart particularPath) > 0):
+					addMeristem (pathToMakeBranch1, 1, 1, branchNumber, false);
+                fi;
+                if (greenpart(colorpart particularPath) = 1/2):
+					addMeristem (reverse(pathToMakeBranch1), -1, 1, branchNumber, false);
                 fi;
             endfor;
         fi;

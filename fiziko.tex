@@ -627,7 +627,7 @@ If fiziko is not loaded yet, vinjeto will try and load it on its on.
 \subsection{ornament (\emph{seed picture, scale factor, symmetry mode, N vine iterations, N leaf iterations, N berry iterations})}
 This macro returns a picture of an ornament grown on a \texttt{seed picture}.
 
-\texttt{seed picture} should be an image, containing paths used as guides for ornament generation. Each path's color in RGB determines its function. R channel is responsible for whether the path is visible in the final ornament. 0 — invisible, 1 — visible. G channel is responsible for whether new branches grow on the path or not. 0 — path only blocks branches from growing through it, 1 — new branches can grow on its \emph{right hand} side. B channel is reserved for future use.
+\texttt{seed picture} should be an image, containing paths used as guides for ornament generation. Each path's color in RGB determines its function. R channel is responsible for whether the path is visible in the final ornament. 0 — invisible, 1 — visible. G channel is responsible for whether new branches grow on the path or not. 0 — path only blocks branches from growing through it, 1 — new branches can grow on its \emph{right hand} side (so if you need branches to grow on the other side of your path you need to reverse it), 1/2 — new branches can grow on poth sides of your path. B channel is reserved for future use.
 
 \texttt{scale factor} scales the ornament's details. 
 
@@ -641,15 +641,16 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     path p; 
     p := ((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3;
     ornamentSeedImage := image(
-        draw fullcircle scaled 1/2cm withcolor (1, 1, 0);
+        draw fullcircle scaled 3/2cm withcolor (1, 1/2, 0);
+        draw fullcircle scaled 1mm withcolor (0, 0, 0);
         draw p scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1, 1, 4, 2, 0);
+    draw ornament(ornamentSeedImage, 1, 1, 3, 3, 0);
     ornamentSeedImage := image(
-        draw p scaled 2/3cm withcolor (1, 1, 0);
+        draw p scaled 1cm withcolor (1, 1, 0);
         draw p scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1.3, 2, 4, 2, 1) shifted (5cm, 0);	
+    draw ornament(ornamentSeedImage, 1.3, 2, 3, 2, 1) shifted (5cm, 0);	
 \end{lstlisting}
 
 \begin{mplibcode}
@@ -658,15 +659,16 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
     path p; 
     p := ((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3;
     ornamentSeedImage := image(
-        draw fullcircle scaled 1/2cm withcolor (1, 1, 0);
+        draw fullcircle scaled 3/2cm withcolor (1, 1/2, 0);
+        draw fullcircle scaled 1mm withcolor (0, 0, 0);
         draw p scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1, 1, 4, 2, 0);
+    draw ornament(ornamentSeedImage, 1, 1, 3, 3, 0);
     ornamentSeedImage := image(
-        draw p scaled 2/3cm withcolor (1, 1, 0);
+        draw p scaled 1cm withcolor (1, 1, 0);
         draw p scaled 7/2cm withcolor (0, 0, 0);
         );
-    draw ornament(ornamentSeedImage, 1.3, 2, 4, 2, 1) shifted (5cm, 0);	
+    draw ornament(ornamentSeedImage, 1.3, 2, 3, 2, 1) shifted (5cm, 0);	
 \end{mplibcode}
 
 \section{Auxiliary macros}
