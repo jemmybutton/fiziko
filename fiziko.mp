@@ -592,6 +592,7 @@ enddef;
 
 vardef thinBrushGenerate@#(expr p, q, i) =
 begingroup
+	interim linecap := butt;
     save w, brushPath, bt, t, h, minLength, minWidth, dashPatternImage, l;
     numeric w[], t[], l;
     path brushPath[], bt;
@@ -697,10 +698,10 @@ vardef thinBrushPattern (expr w, l) =
     % d1 is a result of some arbitrary function of line width
     % we do not use simple linear function because minimal dash length
     % also shouldn't be less than minStrokeWidth.
-    % After we get d1 other measurements are calculated,
+    % After we get d1, other measurements are calculated,
     % so filled area per unit length remains adequate and dashes are aligned
     % with segments
-    % d1*mSW = (d1*w + d2*w) -> d2=d1(mSW-w)/w
+    % d1*mSW = (d1 + d2)*w -> d2=d1(mSW-w)/w
     d1 := ((1/2minDashStrokeLength) + (((d0/minStrokeWidth)**(5/2))*1/2minDashStrokeLength)) * (1 + uniformdeviate(1/2));
     d2 := (minStrokeWidth - d0)*(d1/d0);
     d3 := round(l/(d2 + d1));

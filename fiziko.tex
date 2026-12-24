@@ -18,7 +18,7 @@ basicstyle=\scriptsize
 \maketitle
 
 \begin{abstract}
-This document describes a bunch of macros provided by ``fiziko'' library for \METAPOST.
+This document describes tools provided by ``fiziko'' library for \METAPOST.
 \end{abstract}
 
 \begin{centering}
@@ -612,14 +612,16 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
 \begin{lstlisting}
     input vinjeto.mp;
     picture ornamentSeedImage;
+    path p; 
+    p := ((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3;
     ornamentSeedImage := image(
         draw fullcircle scaled 1/2cm withcolor (1, 1, 0);
-        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
+        draw p scaled 7/2cm withcolor (0, 0, 0);
         );
     draw ornament(ornamentSeedImage, 1, 1, 4, 2, 0);
     ornamentSeedImage := image(
-        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 2/3cm withcolor (1, 1, 0);
-        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
+        draw p scaled 2/3cm withcolor (1, 1, 0);
+        draw p scaled 7/2cm withcolor (0, 0, 0);
         );
     draw ornament(ornamentSeedImage, 1.3, 2, 4, 2, 1) shifted (5cm, 0);	
 \end{lstlisting}
@@ -627,14 +629,16 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
 \begin{mplibcode}
     input vinjeto.mp;
     picture ornamentSeedImage;
+    path p; 
+    p := ((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3;
     ornamentSeedImage := image(
         draw fullcircle scaled 1/2cm withcolor (1, 1, 0);
-        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
+        draw p scaled 7/2cm withcolor (0, 0, 0);
         );
     draw ornament(ornamentSeedImage, 1, 1, 4, 2, 0);
     ornamentSeedImage := image(
-        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 2/3cm withcolor (1, 1, 0);
-        draw (((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3) scaled 7/2cm withcolor (0, 0, 0);
+        draw p scaled 2/3cm withcolor (1, 1, 0);
+        draw p scaled 7/2cm withcolor (0, 0, 0);
         );
     draw ornament(ornamentSeedImage, 1.3, 2, 4, 2, 1) shifted (5cm, 0);	
 \end{mplibcode}
@@ -644,9 +648,6 @@ Some macros that are not related to physical problems at all are listed below.
 
 \subsection{\emph{picture} maskedWith \emph{path}}
 This macro masks a part of a \texttt{picture} with closed \texttt{path}. In fact this is inversion of \METAPOST's built-in \texttt{clip} but, in contrast to the latter, it does not modify original image. Note that it requires that counter-clockwise \texttt{path} to work properly.
-
-\subsection{\emph{path} firstIntersectionTimes \emph{path}}
-This macro is similar to \METAPOST's \texttt{intersectiontimes} but it returns intersection times with the smallest time on the first path. At the moment it's not perfect and on rare occasions it still misses the first intersection.
 
 \subsection{pathSubdivide \emph{path, n}}
 This macro returns original \texttt{path} with \texttt{n}-times more points.
