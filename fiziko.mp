@@ -106,7 +106,7 @@ enddef;
 
 primarydef a isInside p =
 begingroup
-    save ang, v, i, rv, pp;
+    save ang, v, rv, pp;
     boolean rv;
     pair pp[];
     ang := 0;
@@ -184,6 +184,8 @@ vardef countIntersections (expr p, q, maxNIntersections, checkForCollinearity) =
 	fi;
 	rv3
 enddef;
+
+% This one is quite imprecise for curved paths, but can be faster at times
 
 primarydef a isInsideAlt p =
 begingroup
@@ -859,7 +861,7 @@ enddef;
 
 def tubeGenerateAlt (expr p, q, d) =
 begingroup
-    save spth, lpth, currentPath, pos, t, pthdir, corr, o, l, i, j, k, tubeAngle, pathAngle, scorr, dt;
+    save spth, lpth, currentPath, pos, t, pthdir, corr, o, l, j, k, tubeAngle, pathAngle, scorr, dt;
     numeric l[];
     path spth, lpth, currentPath;
     pos := 0;
@@ -1196,7 +1198,7 @@ vardef normalVectorToLightness (expr normalVector, d, q) =
         returnValue := 0;
     fi;
     if invertedLight:
-		returnValue := (1 - returnValue)**2;
+		returnValue := (1 - returnValue)**2; % squaring is just for visuals, no deeper meaning here
 	fi;
     returnValue
 enddef;
@@ -1356,7 +1358,7 @@ enddef;
 %
 
 vardef isoLines (suffix xy)(expr cs, l, s) =
-    save xxyy, i, j, c, v, sqB, iL, lvl, isNotMasked, opTemplate;
+    save xxyy, c, v, sqB, iL, lvl, isNotMasked, opTemplate;
     numeric c[], v[], sqB;
     boolean isNotMasked, xxyy[][];
     path opTemplate;
@@ -1743,7 +1745,7 @@ vardef solidSurface (expr p) =
 enddef;
 
 vardef solid (expr p, a, t) =
-    save stripes, stripeskind, d, i, j, c, strokeVariation;
+    save stripes, stripeskind, d, j, c, strokeVariation;
     picture stripes, stripeskind;
     pair c;
     stripes := image(
@@ -1778,7 +1780,7 @@ enddef;
 %
 
 vardef gradientShade (expr p, a) =
-    save stripes, stripeshd, d, i, j, s;
+    save stripes, stripeshd, d, s;
     picture stripes;
     path s;
     stripes := image(
@@ -2164,9 +2166,9 @@ vardef flatSurface@#(expr surfPath, normalVector, hatchAngle) =
     numeric distFromEdge, hatchLength;
     surfLight := normalVectorToLightness(normalVector, 0, (0, 0));
     p := surfPath rotated -hatchAngle;
-    if (str @# = "") or (str @# = "hatches"):
+    if (str @# = "") or (str @# = "h") or (str @# = "hatches"):
         lineDensity := shadingDensity;
-    elseif (str @# = "stipples"):
+    elseif (str @# = "s") or (str @# = "stipples"):
         lineDensity := stippleShadingDensity;
     fi;
     hatchImage := image(
@@ -2376,15 +2378,15 @@ vardef woodenSurface (expr p) =
 	numeric surfaceAngle;
 	path surfaceOutline;
 	surfaceOutline := p --  reverse(offsetPath(p) (-solidSurfaceThickness)) -- cycle;
-	surfaceAngle := findNarrowest(surfaceOutline);
+	surfaceAngle := redpart(findNarrowest(surfaceOutline));
 	woodenThing (surfaceOutline,-surfaceAngle)
 enddef;
 
 % finds the orientation for path p in which it is the narrowest
 
 vardef findNarrowest (expr p) =
-	save minWidth, currentWidth, minWidthAngle, rotatedPath, i;
-	numeric minWidth, currentWidth, minWidthAngle, i;
+	save minWidth, currentWidth, minWidthHeight, minWidthAngle, rotatedPath;
+	numeric minWidth, currentWidth, minWidthHeight, minWidthAngle;
 	path rotatedPath;
 	minWidth := infinity;
 	for i := 0 step 10 until 170:
@@ -2400,10 +2402,11 @@ vardef findNarrowest (expr p) =
 		currentWidth := ypart(urcorner(rotatedPath)-llcorner(rotatedPath));
 		if currentWidth < minWidth:
 			minWidth := currentWidth;
+			minWidthHeight := xpart(urcorner(rotatedPath)-llcorner(rotatedPath));
 			minWidthAngle := i;
 		fi;
 	endfor;
-	minWidthAngle
+	(minWidthAngle, minWidth, minWidthHeight)
 enddef;
 
 %
@@ -2452,7 +2455,7 @@ vardef appendList@#(suffix listName)(expr valueToAdd, whereToAdd, omitDuplicates
 enddef;
 
 vardef isInList@#(expr valueToLookFor)(suffix listName) =
-    save rv, i;
+    save rv;
     boolean rv;
     rv := false;
     if str @# = "":

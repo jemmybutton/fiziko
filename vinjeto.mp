@@ -342,7 +342,7 @@ vardef addBranchMeristem@# =
 enddef;
 
 vardef addSymBranches =
-	save currentMeristemNumber; % this prevents sym branches to share the same parent
+	save currentMeristemNumber; % this prevents sym branches from sharing the same parent
     if symmetryMode = 1:
         addBranch.scantokens(branchType[branchNumber])(
             branchElements[branchNumber] rotated 180,
