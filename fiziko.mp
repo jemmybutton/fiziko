@@ -80,10 +80,14 @@ endgroup
 enddef;
 
 %
-% Since metapost is somewhat unpredictable in determining where paths intersect, here's macro
-% that returns first intersection times with first path (ray) priority.
-% Actually, it is so in most cases, but sometimes second path can take precedence,
-% so the macro just checks whether reversing 'q' changes something
+% Since metapost is somewhat unpredictable in determining where paths
+% intersect, here's macro that tries to return first intersection times
+% with first path (ray) priority.
+% 
+% It still fails on rare occasions, but when several intersection happen
+% within one segment, it can still fail, but at the moment I don't see
+% a way of making it more precise without sacrifising a lot in terms
+% of performance.
 %
 
 primarydef p firstIntersectionTimes q =
@@ -229,17 +233,18 @@ enddef;
 % this one's from byrne.mp
 
 primarydef colorone dotprodXYZ colortwo =
-begingroup
-    save xp, yp, zp;
-    numeric xp[], yp[], zp[];
-    xp1 := (redpart colorone);
-    yp1 := (greenpart colorone);
-    zp1 := (bluepart colorone);
-    xp2 := (redpart colortwo);
-    yp2 := (greenpart colortwo);
-    zp2 := (bluepart colortwo);
-    xp1*xp2 + yp1*yp2 + zp1*zp2
-endgroup
+%begingroup
+    % save xp, yp, zp; % kept as a comment for readability, but it's just a one-liner
+    % numeric xp[], yp[], zp[];
+    % xp1 := (redpart colorone);
+    % yp1 := (greenpart colorone);
+    % zp1 := (bluepart colorone);
+    % xp2 := (redpart colortwo);
+    % yp2 := (greenpart colortwo);
+    % zp2 := (bluepart colortwo);
+    % xp1*xp2 + yp1*yp2 + zp1*zp2
+    (redpart colorone) * (redpart colortwo) + (greenpart colorone) * (greenpart colortwo) + (bluepart colorone) * (bluepart colortwo)
+%endgroup
 enddef;
 
 %
@@ -395,7 +400,8 @@ vardef pathSubdivide (expr p, n) =
 enddef;
 
 %
-% Some paths need cleanup
+% Some paths need cleanup, this one simply removes duplicate points
+% though it can mess up parts with one-segment loops
 %
 
 vardef simplifyPath (expr p) =
@@ -560,13 +566,12 @@ enddef;
 
 def brushGenerate (expr p, q, i) =
 begingroup
-    save w, brushPath, bt, t;
+    save w, brushPath, t;
     numeric w[], t[];
-    path brushPath[], bt;
-    bt := q;
-    w0 := (ypart(urcorner(bt)));
-    w1 := (ypart(lrcorner(bt)));
-    t := cutPathTime(bt, minStrokeWidth);
+    path brushPath[];
+    w0 := (ypart(urcorner(q)));
+    w1 := (ypart(lrcorner(q)));
+    t := cutPathTime(q, minStrokeWidth);
     if ((w0 > minStrokeWidth)
         and (w1 < minStrokeWidth)
         and (t > 0)
@@ -595,9 +600,9 @@ enddef;
 vardef thinBrushGenerate@#(expr p, q, i) =
 begingroup
 	interim linecap := rounded;
-    save w, brushPath, bt, t, h, minLength, minWidth, dashPatternImage, l;
+    save w, brushPath, t, h, minLength, minWidth, dashPatternImage, l;
     numeric w[], t[], l;
-    path brushPath[], bt;
+    path brushPath[];
     picture dashPatternImage;
     if (str @# = "") or (str @# = "hatches"):
         minLength := minDashStrokeLength;
@@ -606,16 +611,15 @@ begingroup
         minLength := minStippleStep;
         minWidth := minStippleStrokeWidth;
     fi;
-    bt := q;
-    w0 := ypart(urcorner(bt));
-    w1 := ypart(lrcorner(bt));
+    w0 := ypart(urcorner(q));
+    w1 := ypart(lrcorner(q));
     if (w0 > minWidth + 1/100):
         if (w1 > minWidth - 1/100):
             w2 := floor((1/2(w0 + w1) - minWidth)/dashStrokeWidthStep)*dashStrokeWidthStep + minWidth;
         else:
             w2 := minWidth;
         fi;
-        t := cutPathTime(bt, w2);
+        t := cutPathTime(q, w2);
         brushPath1 := subpath (0, t) of p;
         brushPath2 := subpath (t, length(p)) of p;
         if (((w0 - w1) >= dashStrokeWidthStep) and (i < 15))

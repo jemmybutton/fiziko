@@ -9,4 +9,4 @@ This MetaPost library was originally written to automate certain elements of bla
 
 Here's a [blog post](https://m.habr.com/en/post/454376/) describing the project in more detail.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/d584c5f1-1b85-474b-bc37-f54547aa1523" width="100%"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/d584c5f1-1b85-474b-bc37-f54547aa1523" width="57%"></p>
