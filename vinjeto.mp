@@ -607,7 +607,7 @@ vardef checkIfIntersects(expr brPath) =
 												< 1/3branchLength[meristemParentBranch[currentMeristemNumber]]
 												)
 											):
-										if (xpart(brPath intersectiontimes branchOutlineAndBranchItself[i]) >= 0): % there was also a check for intersection brPath[i] before
+										if (xpart(brPath intersectiontimes branchOutline[i]) >= 0): % there was also a check for intersection brPath[i] before
 											intersects := true;
 										fi;
 									fi;
