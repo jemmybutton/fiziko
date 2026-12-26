@@ -686,10 +686,11 @@ vardef branchPic(expr brNumber) =
     image(
         if (brType = "curlA") or (brType = "curlB"):
             p0 := branchPath[brNumber];
-            draw p0 withpen normalpen;
+            draw brush(p0)(4/3minStrokeWidth - 1/3cos(offsetPathLength*2pi)*minStrokeWidth);
         elseif (brType = "leafA") or (brType = "leafB"):
             p0 := branchPath[brNumber];
-            draw p0 withpen thinpen;
+            p0 := pathSubdivide(p0, 4);
+            draw brush(p0)(5/4minStrokeWidth - 1/4cos(offsetPathLength*4pi)*minStrokeWidth);
 			j := 0;
 			for i within (branchElements[brNumber]):
 				j := j + 1;
@@ -763,7 +764,7 @@ vardef branchPic(expr brNumber) =
 			fill (fullcircle scaled (1pt*ornamentScaleFactor)) shifted pp4;
         else:
             if(length(branchPath[brNumber]) > 0):
-                draw branchPath[brNumber] withpen normalpen;
+                draw branchPath[brNumber] withpen thinpen;
             fi;
         fi;
     )

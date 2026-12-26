@@ -495,12 +495,13 @@ vardef offsetPathGenerate (expr p, q, i) =
 		l1 := ypart(point i of q);
 		a1 := angle(c1-c2);
 		a2 := angle(c2-c3);
-        if (abs(a1-a2) > 10) and (abs(a1-a2) < 170) and (l1 > 0):
+		a3 := abs(a1-a2);
+        if (((a3 > 10) and (a3 < 170)) or ((a3 > 190) and (a3 < 350))) and (abs(l1) > 0):
 			d1 := (unitvector(c1-c2) rotated -90) scaled l1;
 			d2 := (unitvector(c2-c3) rotated -90) scaled l1;
 			%c4 = whatever [c2 shifted d1, c1 shifted d1]; % more readable but eats too many variable instances
 			%c4 = whatever [c2 shifted d2, c3 shifted d2];
-			c4 := c2 shifted (unitvector(d1 + d2)*abs(l1)/cosd((a1 - a2)/2)); % abs here prevents paths negative offset. might be a problem in the future, but not at the moment
+			c4 := c2 shifted (unitvector(d1 + d2)*abs(l1)/abs(cosd(a3/2))); % abs here prevents paths negative offset. might be a problem in the future, but not at the moment
         else:
             c4 := c2 shifted ((unitvector(c1 - c2) rotated -90) scaled l1); % shifted d1
         fi;
