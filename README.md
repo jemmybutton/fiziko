@@ -7,6 +7,6 @@ This MetaPost library was originally written to automate certain elements of bla
 
 <img src="https://github.com/user-attachments/assets/c0fc5dd0-4aae-44a1-9c34-009267dbc3cc" width="100%">
 
-Here's a [blog post](https://m.habr.com/en/post/454376/) describing the project in more detail (though many things changed and were added since then).
+Here's a [blog post](https://habr.com/en/post/454376/) describing the project in more detail. Many things were improved and added since its publication. Ornament-generating module was first devised for a [TeX rendition of Oliver Byrne's “Elements of Euclid”](https://github.com/jemmybutton/byrne-euclid), and its first iterations are described in a [blog post](https://habr.com/en/post/452520/) about it. Since then it was significantly improved and moved into fiziko in 2026.
 
 <p align="center"><img src="https://github.com/user-attachments/assets/922d481b-5e03-4e7e-abf9-168c79d02977" width="71%"></p>
