@@ -7,6 +7,6 @@ This MetaPost library was originally written to automate certain elements of bla
 
 <img src="https://github.com/user-attachments/assets/c0fc5dd0-4aae-44a1-9c34-009267dbc3cc" width="100%">
 
-Here's a [blog post](https://m.habr.com/en/post/454376/) describing the project in more detail.
+Here's a [blog post](https://m.habr.com/en/post/454376/) describing the project in more detail (though many things changed and were added since then).
 
-<p align="center"><img src="https://github.com/user-attachments/assets/d584c5f1-1b85-474b-bc37-f54547aa1523" width="57%"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/922d481b-5e03-4e7e-abf9-168c79d02977" width="71%"></p>
