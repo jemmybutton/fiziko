@@ -788,7 +788,7 @@ save pathToMakeBranch, numberOfParts, minSize, t;
     for particularPath within seedPicture:
         if not filled particularPath:
             pathToMakeBranch0 := pathpart particularPath;
-            if greenpart(colorpart particularPath) = 1:
+            if greenpart(colorpart particularPath) > 0:
 				numberOfParts := ceiling(arclength(pathToMakeBranch0) / minSize);
 			else:
 				numberOfParts := 1;
@@ -947,7 +947,35 @@ vardef ornament(expr seedPicture, ornScaleFactor, symMode, branchIterations, lea
             fi;
         endfor;
     endfor;
+    
+    % The new mechanism below can be more efficient in filling space,
+    % but results in less appealing patterns
+    
+	%save mrNumBefore, mrNumNew, mrNumOld, j;
 
+	%mrNumOld := 0;
+	%j := 0;
+	%mrNumNew := meristemNumber;
+	%	
+    %forever:
+    %    exitif j >= branchIterations;
+	%	mrNumBefore := meristemNumber;
+    %    for i = scantokens shuffleNumbers(meristemNumber - mrNumOld):
+	%		if(uniformdeviate(2) > 1):
+	%			positionBranch.curlA(i + mrNumOld);
+	%		else:
+	%			positionBranch.curlB(i + mrNumOld);
+	%		fi;
+    %    endfor;
+    %    mrNumNew := meristemNumber - mrNumBefore;
+    %    if mrNumNew > 0:
+	%		mrNumOld := mrNumBefore;
+	%	else:
+	%		mrNumOld := 0;
+	%		j := j + 1;
+	%	fi;
+    %endfor;
+    
     for j := 1 upto leafIterations:
         for i = scantokens shuffleNumbers(meristemNumber):
 			if(meristemType[i] <> "generic"):
