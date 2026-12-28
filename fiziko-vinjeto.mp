@@ -1,4 +1,4 @@
-%    vinjeto 0.2.2
+%    vinjeto 0.3.0
 %    MetaPost floral ornaments generator
 %    Copyright 2026 Sergey Slyusarev
 %

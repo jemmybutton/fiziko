@@ -1,4 +1,4 @@
-%    fiziko 0.2.2
+%    fiziko 0.3.0
 %    MetaPost library for physics textbook illustrations
 %    Copyright 2026 Sergey Slyusarev
 %
