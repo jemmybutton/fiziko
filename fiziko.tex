@@ -634,7 +634,7 @@ draw lens((infinity, 7), 1/4, 2, cm) shifted (4cm, 0);
 In addition to physics and math-related illustration tools, fiziko also includes vinjeto—a set of macros to produce prcedrally-generated vignettes. It's not turned on by default, and can be added like this:
 
 \begin{lstlisting}
-input vinjeto.mp;
+input  fiziko-vinjeto.mp;
 \end{lstlisting}
 
 If fiziko is not loaded yet, vinjeto tries and load it on its on.
@@ -651,7 +651,7 @@ This macro returns a picture of an ornament grown on a \texttt{seed picture}.
 \texttt{N vine iterations}, \texttt{N leaf iterations}, and \texttt{N berry iterations} determine how many iterations of vines, leaves and berries are produced. Vines can grow new vines on them, so \texttt{N vine iterations} determines the number of vine generations. And for leaves and berries it roughly determines the numbers thereof which the algorithm tries to fit.
 
 \begin{lstlisting}
-input vinjeto.mp;
+input  fiziko-vinjeto.mp;
 picture ornamentSeedImage;
 path p; 
 p := ((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3;
@@ -670,7 +670,7 @@ draw ornament(ornamentSeedImage, 1.3, 2, 3, 2, 1)
 \end{lstlisting}
 
 \mpExample{
-input vinjeto.mp;
+input  fiziko-vinjeto.mp;
 picture ornamentSeedImage;
 path p; 
 p := ((unitsquare shifted (-1/2,-1/2)) rotated 45) yscaled 2/3;
@@ -1055,7 +1055,7 @@ draw knotFromStrands (primeThree) shifted (8cm, 0);
 \subsection{Procedurally generated initial}
 
 \begin{lstlisting}
-input vinjeto.mp;
+input fiziko-vinjeto.mp;
 picture letterImage, ornamentImage;
 letterImage := glyph "A" of "ec-lmr10" scaled 0.07;
 letterImage := letterImage 
@@ -1073,7 +1073,7 @@ draw ornament(ornamentImage, 1.1, 0, 3, 2, 2);
 \end{lstlisting}
 
 \mpExample{
-input vinjeto.mp;
+input  fiziko-vinjeto.mp;
 picture letterImage, ornamentImage;
 letterImage := glyph "A" of "ec-lmr10" scaled 0.07;
 letterImage := letterImage 
